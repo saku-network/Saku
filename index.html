@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050505" />
+    <meta
+      name="description"
+      content="Saku — games, friends, and a little corner of the internet."
+    />
+    <title>saku</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./portals.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Chakra Petch", sans-serif;
+        background: #050505;
+        color: #f3f3f3;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --white: #f3f3f3;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 48% 50%, #111 0%, #080808 45%, #050505 78%),
+          #050505;
+      }
+
+      #starfield {
+        position: fixed;
+        z-index: 0;
+        pointer-events: none;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .layout {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        width: min(1380px, calc(100% - 96px));
+        min-height: 100vh;
+        margin-inline: auto;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
+        align-items: center;
+        gap: clamp(72px, 10vw, 160px);
+      }
+
+      .logo {
+        display: block;
+        width: min(100%, 760px);
+        aspect-ratio: 1;
+        overflow: hidden;
+        justify-self: center;
+      }
+
+      .logo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        filter: grayscale(1);
+        animation: logo-spin 36s linear infinite;
+      }
+
+      @keyframes logo-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .apps {
+        width: 100%;
+        transform: translateY(-28px);
+      }
+
+      h1 {
+        margin: 0 0 25px;
+        color: var(--white);
+        font-family: "Chakra Petch", sans-serif;
+        font-size: clamp(4.5rem, 9vw, 7.5rem);
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        line-height: 0.92;
+        text-align: center;
+        text-transform: lowercase;
+      }
+
+      .app-list {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+      }
+
+      .app-link {
+        display: block;
+        width: clamp(130px, 14vw, 170px);
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: 50%;
+        transition: transform 180ms ease;
+      }
+
+      .app-link:hover {
+        transform: scale(1.05);
+      }
+
+      .app-link:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px #050505, 0 0 0 3px #d8d8d8;
+      }
+
+      .app-image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        filter: grayscale(1);
+      }
+
+      .app-link--steam .app-image {
+        border-radius: 50%;
+        object-fit: cover;
+        filter: none;
+      }
+
+      @media (max-width: 760px) {
+        body {
+          overflow: auto;
+        }
+
+        .layout {
+          width: min(520px, calc(100% - 40px));
+          min-height: 100svh;
+          padding-block: 36px;
+          grid-template-columns: 1fr;
+          align-content: center;
+          gap: 28px;
+        }
+
+        .logo {
+          width: min(60vw, 300px);
+        }
+
+        .apps {
+          transform: none;
+        }
+
+        h1 {
+          margin-bottom: 20px;
+          font-size: clamp(4rem, 15vw, 5.5rem);
+        }
+
+        .app-link {
+          width: 150px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+
+        .logo img {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body data-apps-ui="browser discord games">
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <main class="layout">
+      <div class="logo">
+        <img src="./assets/main.png" alt="Saku logo" />
+      </div>
+      <section class="apps" aria-label="Saku apps">
+        <h1>saku</h1>
+        <nav class="app-list" aria-label="Apps">
+          <a
+            class="app-link"
+            href="#browser"
+            data-open-view="browser"
+            aria-label="Open Saku Browser"
+          >
+            <img class="app-image" src="./assets/browser.png" alt="Browser" />
+          </a>
+          <a
+            class="app-link"
+            href="#discord"
+            data-open-view="discord"
+            data-discord-url="https://vtx.chat"
+            aria-label="Open Discord via Saku Scramjet"
+          >
+            <img class="app-image" src="./assets/discord.png" alt="Discord" />
+          </a>
+          <a
+            class="app-link app-link--steam"
+            href="#games"
+            data-open-view="games"
+            aria-label="Open Steam-style game library"
+          >
+            <img class="app-image" src="./assets/steam.png" alt="Steam" />
+          </a>
+        </nav>
+      </section>
+    </main>
+    <section class="portal-screen browser-screen" id="browser-screen" aria-label="Saku Browser" hidden>
+      <div class="browser-shell browser-home">
+        <h1 class="browser-brand">SAKU</h1>
+        <form id="addressForm" class="browser-toolbar" aria-label="Search or navigate">
+          <button class="browser-exit" type="button" data-home aria-label="Back to Saku">
+            <span aria-hidden="true">←</span><span class="browser-exit-label">SAKU</span>
+          </button>
+          <div class="browser-toolbar-actions" aria-label="Browser controls">
+            <button class="browser-action browser-go" type="submit">GO</button>
+            <button class="browser-action" id="back" type="button" aria-label="Reverse to previous page">REVERSE</button>
+            <button class="browser-action" id="reload" type="button">RELOAD</button>
+          </div>
+          <input id="address" type="text" autocomplete="url" spellcheck="false" aria-label="Address or search" placeholder="Search with Brave or enter a website" />
+          <button class="browser-fullscreen" id="browser-fullscreen" type="button" aria-label="Fullscreen browser">FULLSCREEN</button>
+        </form>
+        <p class="browser-roulette" id="roulette-message" aria-live="polite">Finding a message among the stars…</p>
+        <div class="browser-workspace">
+          <iframe id="browser" title="Saku Browser page" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+          <aside class="browser-devtools" aria-label="JavaScript diagnostics console">
+            <header class="browser-console-header">
+              <span>JS CONSOLE <small>READ-ONLY</small></span>
+              <button class="browser-console-clear" id="browser-console-clear" type="button">CLEAR</button>
+            </header>
+            <p class="browser-privacy">Traffic uses the community Wisp relay. Avoid signing in or entering sensitive information.</p>
+            <p class="browser-status" id="status" role="status" aria-live="polite">Starting Saku Browser…</p>
+            <div class="browser-console-output" id="browser-console-output" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section class="portal-screen discord-screen" id="discord-screen" aria-label="vtx.chat" hidden>
+      <div class="discord-shell">
+        <header class="discord-header">
+          <span class="discord-domain">vtx.chat</span>
+          <button class="discord-exit" type="button" data-home>EXIT</button>
+        </header>
+        <iframe
+          id="discord-browser"
+          title="vtx.chat loaded through Saku Scramjet"
+          allow="fullscreen; autoplay; clipboard-read; clipboard-write"
+        ></iframe>
+        <p class="discord-status" id="discord-status" role="status" aria-live="polite"></p>
+        <p class="discord-error" id="discord-error" role="alert" hidden></p>
+      </div>
+    </section>
+    <section class="portal-screen media-screen" id="music-screen" aria-label="Saku media player" hidden>
+      <header class="portal-header media-header">
+        <button class="portal-back" type="button" data-home>← <span>Back to Saku</span></button>
+        <div class="portal-brand"><span class="brand-mark">♪</span><span>SAKU PLAYER</span></div>
+        <button class="portal-icon-button" type="button" data-fullscreen="music-screen" aria-label="Toggle fullscreen">⛶</button>
+      </header>
+      <div class="media-workspace">
+        <aside class="media-library">
+          <div class="library-heading">
+            <div>
+              <span class="portal-kicker">YOUR COLLECTION</span>
+              <h2>Music library</h2>
+            </div>
+            <button class="import-button" id="music-import" type="button">＋ Add music</button>
+            <input id="music-files" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac,.opus" multiple hidden />
+          </div>
+          <label class="portal-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="music-search" type="search" placeholder="Search your music" autocomplete="off" />
+          </label>
+          <p class="library-hint">Audio is played locally and never uploaded. Re-add files after a refresh.</p>
+          <p class="portal-status" id="music-status" role="status" aria-live="polite">Add audio files from your device to get started.</p>
+          <div class="track-list" id="track-list" aria-label="Music tracks"></div>
+        </aside>
+        <main class="media-player">
+          <div class="media-player-topline">
+            <span class="portal-kicker">NOW PLAYING</span>
+            <button class="text-button" id="music-clear" type="button" hidden>Clear library</button>
+          </div>
+          <div class="record-art" aria-hidden="true">
+            <div class="record-disc"><span class="record-label">S</span></div>
+          </div>
+          <div class="playing-metadata" aria-live="polite">
+            <h1 id="now-playing-title">Nothing playing</h1>
+            <p id="now-playing-subtitle">Import a song to begin</p>
+          </div>
+          <audio id="audio-player" controls preload="metadata"></audio>
+          <div class="track-navigation" aria-label="Track navigation">
+            <button class="portal-icon-button" id="track-previous" type="button" aria-label="Previous track">⏮</button>
+            <button class="portal-icon-button" id="track-next" type="button" aria-label="Next track">⏭</button>
+          </div>
+          <div class="player-footer">
+            <span id="track-position">0 tracks</span>
+            <span>YukiOS-inspired local player</span>
+          </div>
+        </main>
+      </div>
+    </section>
+    <section class="portal-screen store-screen" id="games-screen" aria-label="Steam-style game library" hidden>
+      <main class="store-main">
+        <button class="portal-back store-back" type="button" data-home>← <span>Back to Saku</span></button>
+        <h1 class="store-title">STEAM</h1>
+        <div class="store-toolbar">
+          <label class="portal-search store-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="game-search" type="search" placeholder="Search games" autocomplete="off" />
+          </label>
+          <button class="game-dice" id="game-dice" type="button" aria-label="Pick a random game" title="Pick a random game">
+            <span aria-hidden="true">⚄</span>
+          </button>
+        </div>
+        <p id="game-count" class="game-count" aria-live="polite">Loading library…</p>
+        <p class="portal-status store-status" id="game-status" role="status" aria-live="polite"></p>
+        <button class="text-button retry-button" id="retry-games" type="button" hidden>Retry loading catalog</button>
+        <div class="game-grid" id="game-grid" aria-label="Games"></div>
+        <button class="load-more" id="games-more" type="button" hidden>Load more games</button>
+        <p class="catalog-credit">Catalog and covers from <a href="https://github.com/gmshelf/ckv" target="_blank" rel="noopener noreferrer">gmshelf/ckv</a>, served by gcore.jsdelivr.net.</p>
+      </main>
+      <div class="game-roulette" id="game-roulette" role="dialog" aria-modal="true" aria-labelledby="game-roulette-title" aria-hidden="true" tabindex="-1" hidden>
+        <div class="game-roulette-card">
+          <span class="game-roulette-die" aria-hidden="true">⚄</span>
+          <img id="game-roulette-cover" alt="" />
+          <p>THE DICE HAVE CHOSEN</p>
+          <h2 id="game-roulette-title" aria-live="polite">Picking a game…</h2>
+        </div>
+      </div>
+    </section>
+    <section class="game-session" id="game-session" aria-label="Game player" hidden>
+      <header class="game-session-header">
+        <button class="portal-back" type="button" data-games>← <span>Game library</span></button>
+        <h1 id="active-game-title">Loading game…</h1>
+        <div class="game-session-actions">
+          <a class="portal-icon-button" id="open-game-new-tab" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open game in a new tab">↗</a>
+          <button class="portal-icon-button" id="game-fullscreen" type="button" aria-label="Fullscreen game">⛶</button>
+        </div>
+      </header>
+      <iframe
+        id="game-frame"
+        title="Selected game"
+        allow="fullscreen; gamepad; autoplay"
+        allowfullscreen
+      ></iframe>
+      <p class="game-player-status" id="game-player-status" role="status" aria-live="polite"></p>
+    </section>
+    <script>
+      const canvas = document.querySelector("#starfield");
+      const context = canvas.getContext("2d");
+      const pointer = { x: -1000, y: -1000 };
+      const stars = [];
+      let width = 0;
+      let height = 0;
+
+      function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        const count = Math.min(360, Math.max(130, Math.floor((width * height) / 4400)));
+        stars.length = 0;
+        for (let index = 0; index < count; index += 1) {
+          const x = Math.random() * width;
+          const y = Math.random() * height;
+          stars.push({
+            x,
+            y,
+            homeX: x,
+            homeY: y,
+            vx: 0,
+            vy: 0,
+            radius: Math.random() * 2.2 + 1.2,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      function draw() {
+        context.clearRect(0, 0, width, height);
+        for (const star of stars) {
+          const dx = star.x - pointer.x;
+          const dy = star.y - pointer.y;
+          const distance = Math.hypot(dx, dy) || 0.001;
+          const effectRadius = 240;
+
+          if (distance < effectRadius) {
+            const force = ((effectRadius - distance) / effectRadius) * 2.1;
+            star.vx += (dx / distance) * force;
+            star.vy += (dy / distance) * force;
+          }
+
+          star.vx += (star.homeX - star.x) * 0.009;
+          star.vy += (star.homeY - star.y) * 0.009;
+          star.vx *= 0.92;
+          star.vy *= 0.92;
+          star.x += star.vx;
+          star.y += star.vy;
+
+          const twinkle = 0.65 + Math.sin(performance.now() * 0.001 + star.phase) * 0.25;
+          context.globalAlpha = twinkle;
+          context.fillStyle = "#fff";
+          context.shadowBlur = star.radius * 2;
+          context.shadowColor = "#fff";
+          context.beginPath();
+          context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+          context.fill();
+        }
+
+        context.globalAlpha = 1;
+        context.shadowBlur = 0;
+        window.requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("pointermove", (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+      });
+      window.addEventListener("pointerleave", () => {
+        pointer.x = -1000;
+        pointer.y = -1000;
+      });
+
+      resize();
+      window.requestAnimationFrame(draw);
+    </script>
+    <script src="./portals.js" defer></script>
+    <script src="/main/scramjet-assets/scramjet/scramjet.js"></script>
+    <script src="/main/scramjet-assets/controller/controller.api.js"></script>
+    <script type="module" src="/main/scramjet-assets/scramjet.js"></script>
+  </body>
+</html>

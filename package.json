@@ -1,0 +1,21 @@
+{
+  "name": "saku-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:scramjet": "vite build --config vite.scramjet.config.js"
+  },
+  "dependencies": {
+    "@mercuryworkshop/epoxy-transport": "3.0.2",
+    "@mercuryworkshop/scramjet": "2.1.0",
+    "@mercuryworkshop/scramjet-controller": "0.1.0"
+  },
+  "devDependencies": {
+    "vite": "7.2.2",
+    "vite-plugin-static-copy": "3.1.4"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

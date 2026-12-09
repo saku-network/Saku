@@ -1,0 +1,15 @@
+Saku Browser's proxy component
+------------------------------
+
+The browser proxy integration is based on the Scramjet project and the
+Scramjet settings in https://github.com/srcxs/srcxs.github.io.
+
+Scramjet and its controller, transport, and related browser assets are
+licensed under GNU Affero General Public License version 3 only (AGPL-3.0-only).
+The license text is in SCRAMJET-AGPL-3.0.txt and is copied into the generated
+browser assets at main/scramjet-assets/AGPL-3.0.txt.
+
+Scramjet project: https://github.com/MercuryWorkshop/scramjet
+Scramjet controller: https://github.com/MercuryWorkshop/scramjet
+Epoxy transport: https://github.com/MercuryWorkshop/epoxy-transport
+Saku browser integration source: browser-scramjet.js and scramjet-sw.js
