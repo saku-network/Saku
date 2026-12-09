@@ -35,27 +35,247 @@
       }
 
       body {
+        --pixel-grid-color: rgb(255 255 255 / 2.5%);
+        --theme-glow: #111;
+        --theme-mid: #080808;
+        --theme-edge: #050505;
+        --theme-accent: #f3f3f3;
+        --white: #f3f3f3;
         min-width: 320px;
         min-height: 100vh;
         margin: 0;
         overflow: hidden;
         background:
-          radial-gradient(ellipse at 48% 50%, #111 0%, #080808 45%, #050505 78%),
-          #050505;
+          linear-gradient(var(--pixel-grid-color) 1px, transparent 1px),
+          linear-gradient(90deg, var(--pixel-grid-color) 1px, transparent 1px),
+          radial-gradient(ellipse at 48% 50%, var(--theme-glow) 0%, var(--theme-mid) 45%, var(--theme-edge) 78%),
+          var(--theme-edge);
+        background-size: 32px 32px, 32px 32px, auto, auto;
+      }
+
+      body[data-theme="sakura"] {
+        --pixel-grid-color: rgb(255 143 185 / 8%);
+        --theme-glow: #25101a;
+        --theme-mid: #10080d;
+        --theme-edge: #080508;
+        --theme-accent: #ff9fc4;
+        --white: #ffe0ed;
+      }
+
+      body[data-theme="snowy"] {
+        --pixel-grid-color: rgb(127 200 255 / 9%);
+        --theme-glow: #101e2b;
+        --theme-mid: #080e16;
+        --theme-edge: #05080d;
+        --theme-accent: #a9ddff;
+        --white: #e2f5ff;
+      }
+
+      body[data-theme="gta6"] {
+        --pixel-grid-color: rgb(255 116 182 / 10%);
+        --theme-glow: #d65b83;
+        --theme-mid: #351648;
+        --theme-edge: #080613;
+        --theme-accent: #ff79be;
+        --white: #ffe0ed;
+        background:
+          linear-gradient(var(--pixel-grid-color) 1px, transparent 1px),
+          linear-gradient(90deg, var(--pixel-grid-color) 1px, transparent 1px),
+          radial-gradient(ellipse at 50% 76%, #f08a78 0%, #a74781 25%, #351648 55%, #080613 100%);
+        background-size: 32px 32px, 32px 32px, auto;
+      }
+
+      body[data-theme="santa"] {
+        --pixel-grid-color: rgb(255 169 91 / 8%);
+        --theme-glow: #4a1b12;
+        --theme-mid: #1d100d;
+        --theme-edge: #080706;
+        --theme-accent: #ffae58;
+        --white: #ffe7c4;
+        background:
+          linear-gradient(var(--pixel-grid-color) 1px, transparent 1px),
+          linear-gradient(90deg, var(--pixel-grid-color) 1px, transparent 1px),
+          radial-gradient(ellipse at 50% 82%, rgb(255 94 27 / 38%), transparent 42%),
+          radial-gradient(ellipse at 48% 50%, var(--theme-glow) 0%, var(--theme-mid) 48%, var(--theme-edge) 82%),
+          var(--theme-edge);
+        background-size: 32px 32px, 32px 32px, auto, auto, auto;
+      }
+
+      body[data-theme="animegirl"] {
+        --pixel-grid-color: rgb(151 178 255 / 8%);
+        --theme-glow: #222849;
+        --theme-mid: #111522;
+        --theme-edge: #070811;
+        --theme-accent: #9ab8ff;
+        --white: #e6ecff;
+      }
+
+      body[data-theme="catpuccin"] {
+        --pixel-grid-color: rgb(192 168 255 / 8%);
+        --theme-glow: #302d49;
+        --theme-mid: #171522;
+        --theme-edge: #09080e;
+        --theme-accent: #cfb8ff;
+        --white: #f2eaff;
+      }
+
+      body[data-theme="kanji"] {
+        --pixel-grid-color: rgb(255 76 76 / 7%);
+        --theme-glow: #3a1016;
+        --theme-mid: #180b10;
+        --theme-edge: #080608;
+        --theme-accent: #ff5252;
+        --white: #ffe4e4;
+      }
+
+      body[data-theme="shinron"] {
+        --pixel-grid-color: rgb(150 219 93 / 7%);
+        --theme-glow: #243719;
+        --theme-mid: #11170e;
+        --theme-edge: #060906;
+        --theme-accent: #ffd260;
+        --white: #ecf5d9;
       }
 
       #starfield {
         position: fixed;
-        z-index: 0;
+        z-index: 2;
         pointer-events: none;
         inset: 0;
         width: 100%;
         height: 100%;
+        image-rendering: pixelated;
+      }
+
+      #theme-grid {
+        position: fixed;
+        z-index: 1;
+        display: none;
+        overflow: hidden;
+        pointer-events: none;
+        inset: 0;
+      }
+
+      body[data-theme="gta6"] #theme-grid {
+        display: block;
+      }
+
+      body[data-theme="gta6"] #theme-grid::before {
+        position: absolute;
+        top: 42%;
+        left: -25%;
+        width: 150%;
+        height: 90%;
+        background-image:
+          repeating-linear-gradient(0deg, transparent 0 31px, rgb(255 111 176 / 68%) 32px 33px),
+          repeating-linear-gradient(90deg, transparent 0 39px, rgb(89 226 255 / 52%) 40px 41px);
+        animation: gta-grid-scroll 6s linear infinite;
+        content: "";
+        opacity: 0.72;
+        transform: perspective(420px) rotateX(58deg);
+        transform-origin: center top;
+      }
+
+      @keyframes gta-grid-scroll {
+        to {
+          background-position: 0 33px, 0 0;
+        }
+      }
+
+      .custom-cursor {
+        position: fixed;
+        z-index: 2147483000;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 180ms ease,
+          width 180ms ease,
+          height 180ms ease,
+          opacity 120ms ease;
+      }
+
+      .custom-cursor--visible {
+        opacity: 1;
+      }
+
+      .custom-cursor-square {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--theme-accent);
+        transform: translate(-50%, -50%);
+        animation: cursor-spin 3s linear infinite;
+      }
+
+      @keyframes cursor-spin {
+        to {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+
+      .custom-cursor-corner {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        opacity: 0;
+        transform: scale(0.5);
+        transition:
+          opacity 150ms ease,
+          transform 180ms ease;
+      }
+
+      .custom-cursor-corner--tl {
+        top: -6px;
+        left: -6px;
+        border-top: 1px solid var(--theme-accent);
+        border-left: 1px solid var(--theme-accent);
+      }
+
+      .custom-cursor-corner--tr {
+        top: -6px;
+        right: -6px;
+        border-top: 1px solid var(--theme-accent);
+        border-right: 1px solid var(--theme-accent);
+      }
+
+      .custom-cursor-corner--bl {
+        bottom: -6px;
+        left: -6px;
+        border-bottom: 1px solid var(--theme-accent);
+        border-left: 1px solid var(--theme-accent);
+      }
+
+      .custom-cursor-corner--br {
+        right: -6px;
+        bottom: -6px;
+        border-right: 1px solid var(--theme-accent);
+        border-bottom: 1px solid var(--theme-accent);
+      }
+
+      .custom-cursor--expanded .custom-cursor-square {
+        opacity: 0;
+        animation-play-state: paused;
+      }
+
+      .custom-cursor--expanded .custom-cursor-corner {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .custom-cursor-active,
+      .custom-cursor-active * {
+        cursor: none !important;
       }
 
       .layout {
         position: relative;
-        z-index: 1;
+        z-index: 3;
         display: grid;
         width: min(1380px, calc(100% - 96px));
         min-height: 100vh;
@@ -63,14 +283,25 @@
         grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
         align-items: center;
         gap: clamp(72px, 10vw, 160px);
+        transform: translateX(-clamp(20px, 3.5vw, 48px));
       }
 
       .logo {
         display: block;
-        width: min(100%, 760px);
+        width: min(100%, 620px);
         aspect-ratio: 1;
         overflow: hidden;
         justify-self: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      .logo:focus-visible {
+        outline: 2px solid var(--theme-accent);
+        outline-offset: 6px;
       }
 
       .logo img {
@@ -81,6 +312,39 @@
         object-position: center;
         filter: grayscale(1);
         animation: logo-spin 36s linear infinite;
+      }
+
+      body[data-theme="sakura"] .logo img {
+        filter: drop-shadow(0 0 28px rgb(255 143 185 / 25%));
+      }
+
+      body[data-theme="snowy"] .logo img {
+        filter: grayscale(1) sepia(1) saturate(2) hue-rotate(165deg)
+          drop-shadow(0 0 28px rgb(127 200 255 / 25%));
+      }
+
+      body[data-theme="gta6"] .logo img {
+        filter: drop-shadow(0 0 30px rgb(255 89 179 / 38%));
+      }
+
+      body[data-theme="santa"] .logo img {
+        filter: drop-shadow(0 0 28px rgb(255 132 48 / 32%));
+      }
+
+      body[data-theme="animegirl"] .logo img {
+        filter: drop-shadow(0 0 28px rgb(130 165 255 / 32%));
+      }
+
+      body[data-theme="catpuccin"] .logo img {
+        filter: drop-shadow(0 0 28px rgb(197 168 255 / 32%));
+      }
+
+      body[data-theme="kanji"] .logo img {
+        filter: drop-shadow(0 0 28px rgb(255 65 65 / 30%));
+      }
+
+      body[data-theme="shinron"] .logo img {
+        filter: drop-shadow(0 0 28px rgb(140 222 72 / 32%));
       }
 
       @keyframes logo-spin {
@@ -157,10 +421,11 @@
           grid-template-columns: 1fr;
           align-content: center;
           gap: 28px;
+          transform: none;
         }
 
         .logo {
-          width: min(60vw, 300px);
+          width: min(52vw, 260px);
         }
 
         .apps {
@@ -187,15 +452,45 @@
         .logo img {
           animation: none;
         }
+
+        .custom-cursor {
+          transition: none;
+        }
+
+        .custom-cursor-square {
+          animation: none;
+        }
+
+        .custom-cursor-corner {
+          transition: none;
+        }
+
+        body[data-theme="gta6"] #theme-grid::before {
+          animation: none;
+        }
       }
     </style>
   </head>
-  <body data-apps-ui="browser discord games">
+  <body data-apps-ui="browser discord games" data-theme="normal">
     <canvas id="starfield" aria-hidden="true"></canvas>
+    <div id="theme-grid" aria-hidden="true"></div>
+    <div class="custom-cursor" id="custom-cursor" aria-hidden="true">
+      <span class="custom-cursor-square"></span>
+      <span class="custom-cursor-corner custom-cursor-corner--tl"></span>
+      <span class="custom-cursor-corner custom-cursor-corner--tr"></span>
+      <span class="custom-cursor-corner custom-cursor-corner--bl"></span>
+      <span class="custom-cursor-corner custom-cursor-corner--br"></span>
+    </div>
     <main class="layout">
-      <div class="logo">
-        <img src="./assets/main.png" alt="Saku logo" />
-      </div>
+      <button
+        class="logo"
+        id="theme-toggle"
+        type="button"
+        aria-label="Normal theme. Click to switch to Sakura."
+        title="Click the logo to change the theme"
+      >
+        <img id="theme-logo" src="./assets/main.png" alt="Normal theme flower" />
+      </button>
       <section class="apps" aria-label="Saku apps">
         <h1>saku</h1>
         <nav class="app-list" aria-label="Apps">
@@ -369,72 +664,401 @@
     <script>
       const canvas = document.querySelector("#starfield");
       const context = canvas.getContext("2d");
+      const themeButton = document.querySelector("#theme-toggle");
+      const themeLogo = document.querySelector("#theme-logo");
+      const themes = [
+        {
+          id: "normal",
+          name: "Normal",
+          logo: "./assets/main.png",
+          alt: "Normal flower logo",
+          effect: "stars",
+          particleColors: ["#ffffff"],
+        },
+        {
+          id: "sakura",
+          name: "Sakura",
+          logo: "./assets/sakura.png",
+          alt: "Pink pixel-art sakura flower",
+          effect: "petals",
+          particleColors: ["#ff8fb8", "#f8b8ce", "#ffd6e5"],
+        },
+        {
+          id: "snowy",
+          name: "Snowy",
+          logo: "./assets/snowy.png",
+          alt: "Icy snowy flower",
+          effect: "snowflakes",
+          particleColors: ["#91d5ff", "#c6eeff", "#effaff"],
+        },
+        {
+          id: "gta6",
+          name: "GTA VI",
+          logo: "./assets/gta6.png",
+          alt: "GTA VI neon logo",
+          effect: "neon",
+          particleColors: ["#ff58a6", "#ffae58", "#59e2ff"],
+        },
+        {
+          id: "santa",
+          name: "Santa",
+          logo: "./assets/santa.png",
+          alt: "Hamster wearing a Santa hat",
+          effect: "embers",
+          particleColors: ["#ff542b", "#ff982f", "#ffe178"],
+        },
+        {
+          id: "shinron",
+          name: "Shinron",
+          logo: "./assets/shinron.png",
+          alt: "Shinron dragon logo",
+          effect: "dragonballs",
+          particleColors: ["#ff8b24", "#ffad32", "#ffc24b"],
+        },
+        {
+          id: "kanji",
+          name: "Kanji",
+          logo: "./assets/kanji.png",
+          alt: "Red kanji logo",
+          effect: "ink",
+          particleColors: ["#e52929", "#ff4242", "#a80f20"],
+        },
+        {
+          id: "catpuccin",
+          name: "Catpuccin",
+          logo: "./assets/catpuccin.png",
+          alt: "Catpuccin cat logo",
+          effect: "paws",
+          particleColors: ["#d3b8ff", "#f0a8c9", "#a9d8ed"],
+        },
+        {
+          id: "animegirl",
+          name: "Anime",
+          logo: "./assets/animegirl.png",
+          alt: "Blue-haired anime girl",
+          effect: "sparkles",
+          particleColors: ["#a9c5ff", "#dce7ff", "#8ea6ff"],
+        },
+      ];
+      const dragonStarPositions = [
+        [],
+        [[2, 2]],
+        [[1, 1], [3, 3]],
+        [[1, 1], [3, 1], [2, 3]],
+        [[1, 1], [3, 1], [1, 3], [3, 3]],
+        [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]],
+        [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3], [2, 0]],
+        [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3], [2, 0], [2, 4]],
+      ];
       const pointer = { x: -1000, y: -1000 };
-      const stars = [];
+      const particles = [];
+      const pixelSize = 4;
+      const twinkleDuration = 420;
+      const twinkleGap = 90;
       let width = 0;
       let height = 0;
+      let themeIndex = 0;
+      let twinkleIndex = 0;
+      let twinkleStartedAt = 0;
 
       function resize() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
         width = window.innerWidth;
         height = window.innerHeight;
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        canvas.width = Math.ceil(width / pixelSize);
+        canvas.height = Math.ceil(height / pixelSize);
+        context.setTransform(1 / pixelSize, 0, 0, 1 / pixelSize, 0, 0);
 
-        const count = Math.min(360, Math.max(130, Math.floor((width * height) / 4400)));
-        stars.length = 0;
+        const baseCount = Math.min(360, Math.max(130, Math.floor((width * height) / 4400)));
+        const effect = themes[themeIndex].effect;
+        const count =
+          effect === "dragonballs"
+            ? 7
+            : effect === "paws"
+              ? Math.max(20, Math.floor(baseCount * 0.3))
+              : baseCount;
+        createParticles(count);
+      }
+
+      function createParticles(count) {
+        const theme = themes[themeIndex];
+        particles.length = 0;
         for (let index = 0; index < count; index += 1) {
-          const x = Math.random() * width;
-          const y = Math.random() * height;
-          stars.push({
+          const x =
+            theme.effect === "embers"
+              ? width / 2 + (Math.random() - 0.5) * 112
+              : theme.effect === "dragonballs"
+                ? (width * (index + 0.5)) / count
+                : Math.random() * width;
+          const y =
+            theme.effect === "embers"
+              ? height - Math.random() * 140
+              : theme.effect === "neon"
+                ? height + Math.random() * height * 0.4
+                : Math.random() * height;
+          const particle = {
             x,
             y,
             homeX: x,
             homeY: y,
             vx: 0,
             vy: 0,
-            radius: Math.random() * 2.2 + 1.2,
             phase: Math.random() * Math.PI * 2,
-          });
+            color: theme.particleColors[
+              Math.floor(Math.random() * theme.particleColors.length)
+            ],
+          };
+
+          if (theme.effect === "stars") {
+            const sizeRoll = Math.random();
+            particle.size = sizeRoll < 0.68 ? 1 : sizeRoll < 0.93 ? 2 : 3;
+            particle.baseAlpha = 0.12 + Math.random() * 0.16;
+          } else if (theme.effect === "dragonballs") {
+            particle.size = width < 600 ? 1 : 2 + Math.floor(Math.random() * 2);
+            particle.dragonStars = index + 1;
+            particle.baseAlpha = 0.95;
+          } else {
+            particle.size = Math.random() < 0.82 ? 1 : 2;
+            particle.speed = 0.25 + Math.random() * 0.9;
+            particle.drift = (Math.random() - 0.5) * 0.45;
+            particle.baseAlpha = 0.5 + Math.random() * 0.3;
+          }
+
+          particles.push(particle);
         }
+        twinkleIndex = Math.floor(Math.random() * particles.length);
+        twinkleStartedAt = performance.now();
+      }
+
+      function drawParticle(particle, effect) {
+        const cell = particle.size * pixelSize;
+        const x = Math.floor(particle.x / pixelSize) * pixelSize;
+        const y = Math.floor(particle.y / pixelSize) * pixelSize;
+
+        if (effect === "stars") {
+          context.fillRect(x, y, cell, cell);
+        } else if (effect === "neon") {
+          context.fillRect(x, y, cell * 3, cell);
+          if (particle.size > 1) context.fillRect(x + cell, y - cell, cell, cell);
+        } else if (effect === "embers") {
+          context.fillRect(x, y, cell, cell);
+          if (particle.size > 1) context.fillRect(x + cell, y - cell, cell, cell);
+        } else if (effect === "dragonballs") {
+          const ball = [
+            [0, 0, 1, 0, 0],
+            [0, 1, 1, 1, 0],
+            [1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1],
+            [0, 1, 1, 1, 0],
+          ];
+          for (let row = 0; row < ball.length; row += 1) {
+            for (let column = 0; column < ball[row].length; column += 1) {
+              if (ball[row][column]) {
+                context.fillStyle = particle.color;
+                context.fillRect(x + column * cell, y + row * cell, cell, cell);
+              }
+            }
+          }
+          context.fillStyle = "#ffe178";
+          context.fillRect(x + cell, y + cell, cell, cell);
+          context.fillStyle = "#d95b20";
+          context.fillRect(x + cell * 2, y + cell * 3, cell * 2, cell);
+
+          const starPositions = dragonStarPositions[particle.dragonStars];
+          context.fillStyle = "#c62828";
+          for (const [column, row] of starPositions) {
+            const centerX =
+              x + column * cell + Math.floor(cell / (2 * pixelSize)) * pixelSize;
+            const centerY =
+              y + row * cell + Math.floor(cell / (2 * pixelSize)) * pixelSize;
+            if (particle.size === 1) {
+              context.fillRect(centerX, centerY, pixelSize, pixelSize);
+            } else {
+              context.fillRect(centerX - pixelSize, centerY, pixelSize * 3, pixelSize);
+              context.fillRect(centerX, centerY - pixelSize, pixelSize, pixelSize * 3);
+            }
+          }
+        } else if (effect === "petals") {
+          context.fillRect(x, y - cell, cell, cell);
+          context.fillRect(x - cell, y, cell * 3, cell);
+          context.fillRect(x, y + cell, cell, cell);
+        } else if (effect === "ink") {
+          context.fillRect(x, y, cell, cell * 3);
+          context.fillRect(x + cell, y + cell, cell, cell * 2);
+          context.fillRect(x - cell, y + cell * 2, cell, cell * 2);
+        } else if (effect === "paws") {
+          context.fillRect(x, y + cell, cell * 2, cell * 2);
+          context.fillRect(x - cell, y - cell, cell, cell);
+          context.fillRect(x, y - cell * 2, cell, cell);
+          context.fillRect(x + cell, y - cell * 2, cell, cell);
+          context.fillRect(x + cell * 2, y - cell, cell, cell);
+        } else if (effect === "sparkles") {
+          for (let offset = -2; offset <= 2; offset += 1) {
+            context.fillRect(x + offset * cell, y, cell, cell);
+            context.fillRect(x, y + offset * cell, cell, cell);
+          }
+          context.fillRect(x - cell, y - cell, cell, cell);
+          context.fillRect(x + cell, y - cell, cell, cell);
+          context.fillRect(x - cell, y + cell, cell, cell);
+          context.fillRect(x + cell, y + cell, cell, cell);
+        } else {
+          for (let offset = -2; offset <= 2; offset += 1) {
+            context.fillRect(x + offset * cell, y, cell, cell);
+            context.fillRect(x, y + offset * cell, cell, cell);
+          }
+          for (const offset of [-1, 1]) {
+            context.fillRect(x + offset * cell, y + offset * cell, cell, cell);
+            context.fillRect(x - offset * cell, y + offset * cell, cell, cell);
+          }
+        }
+      }
+
+      function drawWorkshopFireplace(now) {
+        const cell = pixelSize * 2;
+        const hearthWidth = 144;
+        const hearthHeight = 88;
+        const x = Math.floor((width / 2 - hearthWidth / 2) / cell) * cell;
+        const y = Math.floor((height - hearthHeight - 8) / cell) * cell;
+        const flicker = Math.floor(now / 140) % 2;
+
+        context.globalAlpha = 0.92;
+        context.fillStyle = "#54251f";
+        context.fillRect(x - cell * 2, y - cell * 2, hearthWidth + cell * 4, hearthHeight + cell * 3);
+        context.fillStyle = "#a74b2c";
+        context.fillRect(x - cell * 3, y - cell * 3, hearthWidth + cell * 6, cell * 2);
+        context.fillStyle = "#d47a3c";
+        context.fillRect(x - cell * 3, y - cell * 3, hearthWidth + cell * 6, cell);
+        context.fillStyle = "#170d0b";
+        context.fillRect(x + cell * 2, y + cell * 2, hearthWidth - cell * 4, hearthHeight - cell);
+
+        context.fillStyle = "#d63c38";
+        context.fillRect(x + cell * 4, y - cell * 5, cell * 2, cell * 3);
+        context.fillRect(x + cell * 4, y - cell * 2, cell * 3, cell);
+        context.fillStyle = "#f4e3c2";
+        context.fillRect(x + cell * 4, y - cell * 5, cell * 2, cell);
+
+        context.fillStyle = "#e94b25";
+        context.fillRect(x + cell * 8, y + cell * 8, cell * 2, cell * 7);
+        context.fillRect(x + cell * 6 + flicker * cell, y + cell * 11, cell * 6, cell * 4);
+        context.fillStyle = "#ff9d27";
+        context.fillRect(x + cell * 9, y + cell * 6 + flicker * cell, cell * 2, cell * 8);
+        context.fillRect(x + cell * 7, y + cell * 12, cell * 6, cell * 3);
+        context.fillStyle = "#ffe16a";
+        context.fillRect(x + cell * (9 + flicker), y + cell * 10, cell, cell * 5);
+
+        drawWorkshopGift(x - cell * 5, y + hearthHeight - cell * 3, cell, "#c83f3b");
+        drawWorkshopGift(x + hearthWidth + cell, y + hearthHeight - cell * 4, cell, "#28744f");
+        context.globalAlpha = 1;
+      }
+
+      function drawWorkshopGift(x, y, cell, color) {
+        context.fillStyle = color;
+        context.fillRect(x, y, cell * 4, cell * 3);
+        context.fillStyle = "#f5d274";
+        context.fillRect(x + cell * 2, y, cell, cell * 3);
+        context.fillRect(x, y + cell, cell * 4, cell);
+        context.fillRect(x + cell, y - cell, cell, cell);
+        context.fillRect(x + cell * 2, y - cell, cell, cell);
       }
 
       function draw() {
-        context.clearRect(0, 0, width, height);
-        for (const star of stars) {
-          const dx = star.x - pointer.x;
-          const dy = star.y - pointer.y;
-          const distance = Math.hypot(dx, dy) || 0.001;
-          const effectRadius = 240;
+        const now = performance.now();
+        const theme = themes[themeIndex];
+        const twinkleInterval = twinkleDuration + twinkleGap;
+        const elapsed = now - twinkleStartedAt;
+        if (theme.effect === "stars" && elapsed >= twinkleInterval) {
+          const steps = Math.floor(elapsed / twinkleInterval);
+          twinkleIndex = (twinkleIndex + steps) % particles.length;
+          twinkleStartedAt += steps * twinkleInterval;
+        }
+        const activeStar = theme.effect === "stars" ? particles[twinkleIndex] : null;
+        const activeElapsed = now - twinkleStartedAt;
 
-          if (distance < effectRadius) {
-            const force = ((effectRadius - distance) / effectRadius) * 2.1;
-            star.vx += (dx / distance) * force;
-            star.vy += (dy / distance) * force;
+        context.clearRect(0, 0, width, height);
+        if (theme.effect === "embers") drawWorkshopFireplace(now);
+
+        for (const particle of particles) {
+          if (theme.effect === "stars") {
+            const dx = particle.x - pointer.x;
+            const dy = particle.y - pointer.y;
+            const distance = Math.hypot(dx, dy) || 0.001;
+            const effectRadius = 240;
+
+            if (distance < effectRadius) {
+              const force = ((effectRadius - distance) / effectRadius) * 2.1;
+              particle.vx += (dx / distance) * force;
+              particle.vy += (dy / distance) * force;
+            }
+
+            particle.vx += (particle.homeX - particle.x) * 0.009;
+            particle.vy += (particle.homeY - particle.y) * 0.009;
+            particle.vx *= 0.92;
+            particle.vy *= 0.92;
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+
+            context.globalAlpha = particle.baseAlpha;
+            if (particle === activeStar && activeElapsed < twinkleDuration) {
+              const progress = activeElapsed / twinkleDuration;
+              const pulse = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
+              const easedPulse = pulse * pulse * (3 - 2 * pulse);
+              context.globalAlpha += (1 - particle.baseAlpha) * easedPulse;
+            }
+          } else if (theme.effect === "dragonballs") {
+            particle.x = particle.homeX + Math.sin(now * 0.0007 + particle.phase) * 5;
+            particle.y = particle.homeY + Math.cos(now * 0.0009 + particle.phase) * 7;
+            context.globalAlpha =
+              particle.baseAlpha * (0.86 + Math.sin(now * 0.001 + particle.phase) * 0.08);
+          } else {
+            const rising = theme.effect === "neon" || theme.effect === "embers";
+            particle.y += particle.speed * (rising ? -1 : 1);
+            particle.x += particle.drift + Math.sin(now * 0.001 + particle.phase) * 0.3;
+            if (rising && particle.y < -pixelSize * 6) {
+              particle.y =
+                theme.effect === "embers"
+                  ? height - Math.random() * 40
+                  : height + Math.random() * height * 0.2;
+              if (theme.effect === "embers") {
+                particle.x = width / 2 + (Math.random() - 0.5) * 112;
+              } else {
+                particle.x = Math.random() * width;
+              }
+            } else if (!rising && particle.y > height + pixelSize * 6) {
+              particle.y = -pixelSize * 6;
+              particle.x = Math.random() * width;
+            }
+            if (particle.x < -pixelSize * 6) particle.x = width + pixelSize * 6;
+            if (particle.x > width + pixelSize * 6) particle.x = -pixelSize * 6;
+            const flicker = Math.sin(
+              now * (theme.effect === "embers" ? 0.009 : 0.001) + particle.phase,
+            );
+            context.globalAlpha =
+              theme.effect === "embers"
+                ? particle.baseAlpha * (0.45 + Math.abs(flicker) * 0.55)
+                : particle.baseAlpha + flicker * 0.12;
           }
 
-          star.vx += (star.homeX - star.x) * 0.009;
-          star.vy += (star.homeY - star.y) * 0.009;
-          star.vx *= 0.92;
-          star.vy *= 0.92;
-          star.x += star.vx;
-          star.y += star.vy;
-
-          const twinkle = 0.65 + Math.sin(performance.now() * 0.001 + star.phase) * 0.25;
-          context.globalAlpha = twinkle;
-          context.fillStyle = "#fff";
-          context.shadowBlur = star.radius * 2;
-          context.shadowColor = "#fff";
-          context.beginPath();
-          context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-          context.fill();
+          context.fillStyle = particle.color;
+          drawParticle(particle, theme.effect);
         }
 
         context.globalAlpha = 1;
-        context.shadowBlur = 0;
         window.requestAnimationFrame(draw);
       }
+
+      themeButton.addEventListener("click", () => {
+        themeIndex = (themeIndex + 1) % themes.length;
+        const theme = themes[themeIndex];
+        const nextTheme = themes[(themeIndex + 1) % themes.length];
+        document.body.dataset.theme = theme.id;
+        themeLogo.src = theme.logo;
+        themeLogo.alt = theme.alt;
+        themeButton.setAttribute(
+          "aria-label",
+          `${theme.name} theme selected. Click to switch to ${nextTheme.name}.`,
+        );
+        themeButton.title = `Current theme: ${theme.name}. Click to switch to ${nextTheme.name}.`;
+        resize();
+      });
 
       window.addEventListener("resize", resize);
       window.addEventListener("pointermove", (event) => {

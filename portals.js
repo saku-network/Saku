@@ -3,6 +3,60 @@ const CATALOG_ROOT = "https://gcore.jsdelivr.net/gh/gmshelf/ckv/";
 const PAGE_SIZE = 60;
 const enabledApps = new Set((document.body.dataset.appsUi ?? "").split(/\s+/).filter(Boolean));
 
+const customCursor = document.querySelector("#custom-cursor");
+if (
+  customCursor &&
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches
+) {
+  document.body.classList.add("custom-cursor-active");
+  let cursorTarget = null;
+
+  function positionCursor(target, x, y) {
+    if (target?.isConnected) {
+      const bounds = target.getBoundingClientRect();
+      customCursor.style.width = `${bounds.width}px`;
+      customCursor.style.height = `${bounds.height}px`;
+      customCursor.style.transform = `translate3d(${bounds.left}px, ${bounds.top}px, 0)`;
+      return;
+    }
+
+    customCursor.style.width = "0";
+    customCursor.style.height = "0";
+    customCursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
+
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    cursorTarget =
+      event.target instanceof Element
+        ? event.target.closest("button, a, input[type='button'], input[type='submit'], [role='button']")
+        : null;
+    customCursor.classList.toggle("custom-cursor--expanded", Boolean(cursorTarget));
+    customCursor.classList.add("custom-cursor--visible");
+    positionCursor(cursorTarget, event.clientX, event.clientY);
+  });
+
+  document.addEventListener(
+    "scroll",
+    () => {
+      if (cursorTarget?.isConnected) {
+        positionCursor(cursorTarget, 0, 0);
+      }
+    },
+    { capture: true, passive: true },
+  );
+
+  function hideCursor() {
+    customCursor.classList.remove("custom-cursor--visible", "custom-cursor--expanded");
+    cursorTarget = null;
+  }
+
+  document.addEventListener("pointerout", (event) => {
+    if (event.relatedTarget === null) hideCursor();
+  });
+  window.addEventListener("blur", hideCursor);
+}
+
 function isAppUiEnabled(screen) {
   return enabledApps.has(screen === "game" ? "games" : screen);
 }
