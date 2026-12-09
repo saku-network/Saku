@@ -4,7 +4,8 @@ import EpoxyTransport from "@mercuryworkshop/epoxy-transport";
 
 const assetRoot = "/main/scramjet-assets";
 const wispUrl = "wss://wisp.mercurywork.shop/";
-const discordUrl = "https://vtx.chat";
+const discordUrl = "https://discord.com/app";
+const discordOrigin = new URL(discordUrl).origin;
 const controllerConfig = {
   scramjetPath: `${assetRoot}/scramjet/scramjet.js`,
   injectPath: `${assetRoot}/controller/controller.inject.js`,
@@ -205,16 +206,16 @@ function openUrl(frame, input, displayInput = input) {
 function openDiscord(input) {
   try {
     const url = normalizeAddress(input);
-    if (!url) throw new TypeError("Enter a vtx.chat address.");
+    if (!url) throw new TypeError("Enter a Discord address.");
     if (!discordFrame) {
       pendingDiscordUrl = url;
-      setDiscordStatus("Starting vtx.chat.", "warn");
+      setDiscordStatus("Starting Discord.", "warn");
       return;
     }
     discordFrame.go(url);
-    setDiscordStatus("Loading vtx.chat.");
+    setDiscordStatus("Loading Discord.");
   } catch (error) {
-    setDiscordStatus(error instanceof Error ? error.message : "The vtx.chat address is invalid.", "error");
+    setDiscordStatus(error instanceof Error ? error.message : "The Discord address is invalid.", "error");
   }
 }
 
@@ -231,6 +232,17 @@ async function start() {
   transport.request = async (remote, method, body, headers, signal) => {
     const response = await request(remote, method, body, headers, signal);
     const path = remote.pathname.toLowerCase();
+    if (
+      remote.origin === discordOrigin &&
+      method === "GET" &&
+      (path === "/app" || path === "/app/") &&
+      response.status >= 400
+    ) {
+      setDiscordStatus(
+        `Discord returned HTTP ${response.status}. Check the connection and try again.`,
+        "error",
+      );
+    }
     const isCatalogDocument =
       remote.hostname === "gcore.jsdelivr.net" &&
       path.startsWith("/gh/gmshelf/ckv/ckv/") &&
@@ -322,7 +334,7 @@ window.addEventListener("saku:open-discord", (event) => {
   const { url } = event.detail ?? {};
   window.sakuPendingDiscordUrl = null;
   if (typeof url !== "string") {
-    setDiscordStatus("The vtx.chat address is invalid.", "error");
+    setDiscordStatus("The Discord address is invalid.", "error");
     return;
   }
   openDiscord(url);
