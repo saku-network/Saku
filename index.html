@@ -254,17 +254,6 @@
         filter: grayscale(1);
       }
 
-      .app-chat-icon {
-        padding: 21%;
-        background: #111;
-        fill: none;
-        stroke: #eee;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        stroke-width: 7;
-        filter: none;
-      }
-
       .app-link--steam .app-image {
         border-radius: 50%;
         object-fit: cover;
@@ -330,7 +319,7 @@
       }
     </style>
   </head>
-  <body data-apps-ui="browser chat music games">
+  <body data-apps-ui="browser games">
     <div id="vanta-background" aria-hidden="true"></div>
     <div class="custom-cursor" id="custom-cursor" aria-hidden="true">
       <span class="custom-cursor-square"></span>
@@ -353,25 +342,6 @@
             aria-label="Open Saku Browser"
           >
             <img class="app-image" src="./assets/browser.png" alt="Browser" />
-          </a>
-          <a
-            class="app-link"
-            href="#chat"
-            data-open-view="chat"
-            aria-label="Open Saku Chat prototype"
-          >
-            <svg class="app-image app-chat-icon" viewBox="0 0 128 128" aria-hidden="true">
-              <path d="M22 24h84v62H68l-25 19V86H22z" />
-              <path d="M40 48h48M40 64h34" />
-            </svg>
-          </a>
-          <a
-            class="app-link"
-            href="#music"
-            data-open-view="music"
-            aria-label="Open Saku Music"
-          >
-            <img class="app-image" src="./assets/spotify.png" alt="Saku Music" />
           </a>
           <a
             class="app-link app-link--steam"
@@ -411,103 +381,6 @@
             <button class="browser-console-open" id="browser-console-open" type="button">OPEN JS CONSOLE</button>
           </aside>
         </div>
-      </div>
-    </section>
-    <section class="portal-screen chat-screen" id="chat-screen" aria-label="Saku Chat" hidden>
-      <header class="portal-header chat-header">
-        <button class="portal-back" type="button" data-home>← <span>Back to Saku</span></button>
-        <div class="portal-brand"><span class="brand-mark" aria-hidden="true">✦</span><span>SAKU CHAT</span></div>
-        <span class="chat-mode">LOCAL PROTOTYPE</span>
-      </header>
-      <div class="chat-workspace">
-        <aside class="chat-rooms" aria-label="Chat rooms">
-          <h2>ROOMS</h2>
-          <div class="chat-room-link" aria-current="page"># lobby</div>
-          <p>Prototype only. Messages are not sent to a server.</p>
-        </aside>
-        <section class="chat-room" aria-label="Lobby chat">
-          <header class="chat-room-header">
-            <div>
-              <h2># lobby</h2>
-              <p>Welcome to Saku Chat</p>
-            </div>
-            <span class="chat-local-badge">LOCAL</span>
-          </header>
-          <ol class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
-            <li class="chat-message chat-message--notice">
-              This is a front-end prototype. Your messages stay in this page and aren't shared.
-            </li>
-          </ol>
-          <form class="chat-composer" id="chat-form">
-            <label class="visually-hidden" for="chat-input">Message #lobby</label>
-            <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Message #lobby" />
-            <button type="submit">SEND</button>
-          </form>
-        </section>
-      </div>
-    </section>
-    <section class="portal-screen media-screen" id="music-screen" aria-label="Saku Music" hidden>
-      <header class="portal-header media-header">
-        <button class="portal-back" type="button" data-home>← <span>Back to Saku</span></button>
-        <div class="portal-brand"><span class="brand-mark" aria-hidden="true">♪</span><span>SAKU MUSIC</span></div>
-        <button class="portal-icon-button" type="button" data-fullscreen="music-screen" aria-label="Toggle fullscreen">⛶</button>
-      </header>
-      <div class="media-workspace">
-        <aside class="media-library">
-          <div class="library-heading">
-            <div>
-              <span class="portal-kicker">YOUR COLLECTION</span>
-              <h2>Your library</h2>
-            </div>
-            <button class="import-button" id="music-import" type="button">＋ Add files</button>
-            <input id="music-files" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac,.opus" multiple hidden />
-          </div>
-          <label class="portal-search">
-            <span aria-hidden="true">⌕</span>
-            <input id="music-search" type="search" placeholder="Find a track" autocomplete="off" />
-          </label>
-          <div class="library-list-heading">
-            <span>TRACKS</span>
-            <span id="track-position">0 tracks</span>
-          </div>
-          <p class="portal-status" id="music-status" role="status" aria-live="polite">Add audio files from your device to get started.</p>
-          <div class="track-list" id="track-list" aria-label="Music tracks"></div>
-          <p class="library-hint">Local playback · Your files stay on this device.</p>
-        </aside>
-        <main class="media-player">
-          <div class="media-player-topline">
-            <span class="portal-kicker">NOW PLAYING</span>
-            <button class="text-button" id="music-clear" type="button" hidden>Clear library</button>
-          </div>
-          <div class="record-art" aria-hidden="true">
-            <div class="record-disc"><span class="record-label"><img src="./assets/spotify.png" alt="" /></span></div>
-          </div>
-          <div class="playing-metadata" aria-live="polite">
-            <h1 id="now-playing-title">Nothing playing</h1>
-            <p id="now-playing-subtitle">Import a song to begin</p>
-          </div>
-          <audio id="audio-player" preload="metadata"></audio>
-          <div class="player-controls">
-            <div class="track-navigation" aria-label="Track navigation">
-            <button class="portal-icon-button" id="track-previous" type="button" aria-label="Previous track">⏮</button>
-              <button class="play-toggle" id="music-play" type="button" aria-label="Play">▶</button>
-              <button class="portal-icon-button" id="track-next" type="button" aria-label="Next track">⏭</button>
-            </div>
-            <div class="progress-control">
-              <span id="track-current-time">0:00</span>
-              <input id="track-progress" type="range" min="0" max="1000" value="0" aria-label="Track position" disabled />
-              <span id="track-duration">0:00</span>
-            </div>
-            <label class="volume-control">
-              <span aria-hidden="true">♪</span>
-              <input id="music-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume" />
-            </label>
-          </div>
-          <div class="player-footer">
-            <span>SAKU MUSIC</span>
-            <span>Play your own audio files</span>
-          </div>
-        </main>
       </div>
     </section>
     <section class="portal-screen store-screen" id="games-screen" aria-label="Steam-style game library" hidden>

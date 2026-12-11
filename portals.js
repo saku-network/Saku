@@ -63,8 +63,7 @@ function isAppUiEnabled(screen) {
 
 const home = document.querySelector(".layout");
 const browserScreen = document.querySelector("#browser-screen");
-const chatScreen = document.querySelector("#chat-screen");
-const musicScreen = document.querySelector("#music-screen");
+const browserAddress = document.querySelector("#address");
 const gamesScreen = document.querySelector("#games-screen");
 const gameSession = document.querySelector("#game-session");
 const gameStatus = document.querySelector("#game-status");
@@ -77,20 +76,6 @@ const gameRouletteTitle = document.querySelector("#game-roulette-title");
 const gameRouletteCover = document.querySelector("#game-roulette-cover");
 const moreGamesButton = document.querySelector("#games-more");
 const retryGamesButton = document.querySelector("#retry-games");
-const musicStatus = document.querySelector("#music-status");
-const trackList = document.querySelector("#track-list");
-const audioPlayer = document.querySelector("#audio-player");
-const musicPlayButton = document.querySelector("#music-play");
-const trackProgress = document.querySelector("#track-progress");
-const trackCurrentTime = document.querySelector("#track-current-time");
-const trackDuration = document.querySelector("#track-duration");
-const musicVolume = document.querySelector("#music-volume");
-const musicSearch = document.querySelector("#music-search");
-const importedFiles = document.querySelector("#music-files");
-const musicPlayer = document.querySelector(".media-player");
-const chatForm = document.querySelector("#chat-form");
-const chatInput = document.querySelector("#chat-input");
-const chatMessages = document.querySelector("#chat-messages");
 
 let games = [];
 let catalogLoaded = false;
@@ -99,8 +84,6 @@ let visibleGameCount = PAGE_SIZE;
 let currentGame = null;
 let gameRouletteInterval = null;
 let gameRouletteTimeout = null;
-let tracks = [];
-let currentTrackIndex = -1;
 
 function cancelGameRoulette() {
   window.clearInterval(gameRouletteInterval);
@@ -115,7 +98,7 @@ function cancelGameRoulette() {
 
 function routeFromHash() {
   const route = window.location.hash.slice(1);
-  if ((route === "browser" || route === "chat" || route === "music" || route === "games") && isAppUiEnabled(route)) return route;
+  if ((route === "browser" || route === "games") && isAppUiEnabled(route)) return route;
   if (route === "game" && currentGame && isAppUiEnabled(route)) return "game";
   return null;
 }
@@ -125,8 +108,6 @@ function showScreen(screen) {
   if (screen !== "games") cancelGameRoulette();
   home.hidden = Boolean(screen);
   browserScreen.hidden = screen !== "browser";
-  chatScreen.hidden = screen !== "chat";
-  musicScreen.hidden = screen !== "music";
   gamesScreen.hidden = screen !== "games";
   gameSession.hidden = screen !== "game";
 
@@ -134,6 +115,9 @@ function showScreen(screen) {
     window.dispatchEvent(new CustomEvent("saku:close-game"));
   }
   if (screen === "games") loadCatalog();
+  if (screen === "browser") {
+    window.requestAnimationFrame(() => browserAddress.focus({ preventScroll: true }));
+  }
 }
 
 function navigate(screen, replace = false) {
@@ -169,35 +153,6 @@ document.querySelectorAll("[data-home]").forEach((button) => {
 
 document.querySelector("[data-games]").addEventListener("click", () => navigate("games", true));
 window.addEventListener("popstate", () => showScreen(routeFromHash()));
-
-chatForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const message = chatInput.value.trim();
-  if (!message) return;
-
-  const item = document.createElement("li");
-  item.className = "chat-message";
-  const metadata = document.createElement("div");
-  metadata.className = "chat-message-metadata";
-  const author = document.createElement("span");
-  author.className = "chat-message-author";
-  author.textContent = "You";
-  const sentAt = new Date();
-  const time = document.createElement("time");
-  time.dateTime = sentAt.toISOString();
-  time.textContent = new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(sentAt);
-  const content = document.createElement("p");
-  content.className = "chat-message-content";
-  content.textContent = message;
-  metadata.append(author, time);
-  item.append(metadata, content);
-  chatMessages.append(item);
-  chatInput.value = "";
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-});
 
 function catalogAsset(path, expectedFolder) {
   if (typeof path !== "string" || !path.startsWith(`/${expectedFolder}/`)) return null;
@@ -380,220 +335,6 @@ moreGamesButton.addEventListener("click", () => {
 
 retryGamesButton.addEventListener("click", () => {
   loadCatalog();
-});
-
-function trackTitle(fileName) {
-  return fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || fileName;
-}
-
-function formatTrackTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.floor(seconds % 60);
-  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
-
-function updatePlaybackControls() {
-  const duration = Number.isFinite(audioPlayer.duration) ? audioPlayer.duration : 0;
-  const currentTime = Number.isFinite(audioPlayer.currentTime) ? audioPlayer.currentTime : 0;
-  trackProgress.value = String(duration ? Math.round((currentTime / duration) * 1000) : 0);
-  trackProgress.disabled = duration === 0;
-  trackCurrentTime.textContent = formatTrackTime(currentTime);
-  trackDuration.textContent = formatTrackTime(duration);
-  musicPlayButton.textContent = audioPlayer.paused ? "▶" : "Ⅱ";
-  musicPlayButton.setAttribute("aria-label", audioPlayer.paused ? "Play" : "Pause");
-}
-
-function renderTracks() {
-  const search = musicSearch.value.trim().toLocaleLowerCase();
-  const visibleTracks = tracks
-    .map((track, index) => ({ track, index }))
-    .filter(({ track }) => `${track.title} ${track.file.name}`.toLocaleLowerCase().includes(search));
-  const fragment = document.createDocumentFragment();
-
-  for (const { track, index } of visibleTracks) {
-    const button = document.createElement("button");
-    button.className = "track-item";
-    button.type = "button";
-    button.dataset.trackIndex = String(index);
-    button.setAttribute("aria-current", String(index === currentTrackIndex));
-
-    const number = document.createElement("span");
-    number.className = "track-index";
-    number.textContent = index === currentTrackIndex && !audioPlayer.paused ? "♫" : String(index + 1);
-    const copy = document.createElement("span");
-    copy.className = "track-copy";
-    const title = document.createElement("span");
-    title.className = "track-title";
-    title.textContent = track.title;
-    const fileName = document.createElement("span");
-    fileName.className = "track-file";
-    fileName.textContent = track.file.name;
-    copy.append(title, fileName);
-    button.append(number, copy);
-    fragment.append(button);
-  }
-
-  trackList.replaceChildren(fragment);
-  document.querySelector("#track-position").textContent =
-    `${tracks.length} track${tracks.length === 1 ? "" : "s"}`;
-  document.querySelector("#music-clear").hidden = tracks.length === 0;
-  if (search && visibleTracks.length === 0) {
-    musicStatus.textContent = "No tracks match that search.";
-  } else if (tracks.length === 0) {
-    musicStatus.textContent = "Add audio files from your device to get started.";
-  } else {
-    musicStatus.textContent = `${tracks.length} local track${tracks.length === 1 ? "" : "s"} in your library.`;
-  }
-}
-
-function selectTrack(index, autoplay = true) {
-  const track = tracks[index];
-  if (!track) return;
-  currentTrackIndex = index;
-  audioPlayer.src = track.url;
-  audioPlayer.load();
-  document.querySelector("#now-playing-title").textContent = track.title;
-  document.querySelector("#now-playing-subtitle").textContent = track.file.name;
-  renderTracks();
-  updatePlaybackControls();
-  if (autoplay) {
-    audioPlayer.play().catch((error) => {
-      console.error("Unable to play the selected audio file.", error);
-      musicStatus.textContent = `Couldn't play ${track.file.name}: ${error.message}`;
-      updatePlaybackControls();
-    });
-  }
-}
-
-function addAudioFiles(fileList) {
-  const acceptedExtensions = /\.(mp3|m4a|ogg|oga|wav|flac|opus|aac|wma)$/i;
-  let added = 0;
-  let rejected = 0;
-
-  for (const file of fileList) {
-    if (!file.type.startsWith("audio/") && !acceptedExtensions.test(file.name)) {
-      rejected += 1;
-      continue;
-    }
-    const duplicate = tracks.some(
-      (track) =>
-        track.file.name === file.name &&
-        track.file.size === file.size &&
-        track.file.lastModified === file.lastModified,
-    );
-    if (duplicate) continue;
-
-    tracks.push({
-      file,
-      title: trackTitle(file.name),
-      url: URL.createObjectURL(file),
-    });
-    added += 1;
-  }
-
-  if (currentTrackIndex === -1 && tracks.length > 0) selectTrack(0, false);
-  renderTracks();
-  if (added > 0) musicStatus.textContent = `Added ${added} track${added === 1 ? "" : "s"} to your local library.`;
-  if (rejected > 0) musicStatus.textContent += ` Skipped ${rejected} unsupported file${rejected === 1 ? "" : "s"}.`;
-}
-
-document.querySelector("#music-import").addEventListener("click", () => importedFiles.click());
-importedFiles.addEventListener("change", () => {
-  addAudioFiles(importedFiles.files);
-  importedFiles.value = "";
-});
-
-trackList.addEventListener("click", (event) => {
-  const item = event.target.closest("[data-track-index]");
-  if (item) selectTrack(Number(item.dataset.trackIndex));
-});
-
-musicSearch.addEventListener("input", renderTracks);
-musicPlayButton.addEventListener("click", () => {
-  if (currentTrackIndex === -1) {
-    importedFiles.click();
-    return;
-  }
-  if (audioPlayer.paused) {
-    audioPlayer.play().catch((error) => {
-      console.error("Unable to play the selected audio file.", error);
-      musicStatus.textContent = error.message;
-      updatePlaybackControls();
-    });
-  } else {
-    audioPlayer.pause();
-  }
-});
-trackProgress.addEventListener("input", () => {
-  if (Number.isFinite(audioPlayer.duration)) {
-    audioPlayer.currentTime = (audioPlayer.duration * Number(trackProgress.value)) / 1000;
-  }
-});
-musicVolume.addEventListener("input", () => {
-  audioPlayer.volume = Number(musicVolume.value);
-});
-
-document.querySelector("#music-clear").addEventListener("click", () => {
-  audioPlayer.pause();
-  audioPlayer.removeAttribute("src");
-  audioPlayer.load();
-  for (const track of tracks) URL.revokeObjectURL(track.url);
-  tracks = [];
-  currentTrackIndex = -1;
-  document.querySelector("#now-playing-title").textContent = "Nothing playing";
-  document.querySelector("#now-playing-subtitle").textContent = "Import a song to begin";
-  musicPlayer.classList.remove("is-playing");
-  renderTracks();
-  updatePlaybackControls();
-});
-
-audioPlayer.addEventListener("play", () => {
-  musicPlayer.classList.add("is-playing");
-  updatePlaybackControls();
-  renderTracks();
-});
-audioPlayer.addEventListener("pause", () => {
-  musicPlayer.classList.remove("is-playing");
-  updatePlaybackControls();
-  renderTracks();
-});
-audioPlayer.addEventListener("loadedmetadata", updatePlaybackControls);
-audioPlayer.addEventListener("timeupdate", updatePlaybackControls);
-audioPlayer.addEventListener("ended", () => {
-  updatePlaybackControls();
-  if (currentTrackIndex + 1 < tracks.length) selectTrack(currentTrackIndex + 1);
-});
-document.querySelector("#track-previous").addEventListener("click", () => {
-  if (currentTrackIndex > 0) selectTrack(currentTrackIndex - 1);
-});
-document.querySelector("#track-next").addEventListener("click", () => {
-  if (currentTrackIndex + 1 < tracks.length) selectTrack(currentTrackIndex + 1);
-});
-
-const dropTarget = document.querySelector(".media-library");
-dropTarget.addEventListener("dragover", (event) => {
-  event.preventDefault();
-});
-dropTarget.addEventListener("drop", (event) => {
-  event.preventDefault();
-  addAudioFiles(event.dataTransfer.files);
-});
-
-document.querySelectorAll("[data-fullscreen]").forEach((button) => {
-  button.addEventListener("click", async () => {
-    const target = document.getElementById(button.dataset.fullscreen);
-    if (!target.requestFullscreen) {
-      musicStatus.textContent = "Fullscreen is not supported by this browser.";
-      return;
-    }
-    try {
-      await target.requestFullscreen();
-      musicStatus.textContent = "";
-    } catch (error) {
-      musicStatus.textContent = `Couldn't enter fullscreen: ${error.message}`;
-    }
-  });
 });
 
 showScreen(routeFromHash());

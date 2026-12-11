@@ -21,6 +21,7 @@ const enabledApps = new Set((document.body.dataset.appsUi ?? "").split(/\s+/).fi
 let browserFrame;
 let gameFrame;
 let pendingUrl = window.sakuPendingBrowserUrl ?? null;
+let pendingNavigation = null;
 window.sakuPendingBrowserUrl = null;
 let rouletteMessages = [];
 let previousRouletteIndex = -1;
@@ -181,11 +182,12 @@ function openUrl(frame, input, displayInput = input) {
       setStatus("Enter a website or a search query.");
       return;
     }
+    addressInput.value = displayInput;
     if (!frame) {
-      setStatus("Browser is still starting.");
+      pendingNavigation = { input, displayInput };
+      setStatus("Browser is starting. Your page will open when it is ready.");
       return;
     }
-    addressInput.value = displayInput;
     browserShell.classList.remove("browser-home");
     frame.go(url);
     setStatus("Loading page.");
@@ -242,9 +244,13 @@ async function start() {
   if (enabledApps.has("browser")) setStatus("Ready.");
 
   const initialUrl = new URLSearchParams(location.search).get("url");
-  const requestedUrl = pendingUrl ?? initialUrl;
+  const queuedNavigation = pendingNavigation;
+  pendingNavigation = null;
+  const requestedUrl = queuedNavigation?.input ?? pendingUrl ?? initialUrl;
   pendingUrl = null;
-  if (browserFrame && requestedUrl) openUrl(browserFrame, requestedUrl);
+  if (browserFrame && requestedUrl) {
+    openUrl(browserFrame, requestedUrl, queuedNavigation?.displayInput ?? requestedUrl);
+  }
 }
 
 browserForm.addEventListener("submit", (event) => {
