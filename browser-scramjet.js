@@ -4,8 +4,6 @@ import EpoxyTransport from "@mercuryworkshop/epoxy-transport";
 
 const assetRoot = "/main/scramjet-assets";
 const wispUrl = "wss://wisp.mercurywork.shop/";
-const discordUrl = "https://discord.com/app";
-const discordOrigin = new URL(discordUrl).origin;
 const controllerConfig = {
   scramjetPath: `${assetRoot}/scramjet/scramjet.js`,
   injectPath: `${assetRoot}/controller/controller.inject.js`,
@@ -15,56 +13,50 @@ const browserShell = document.querySelector(".browser-shell");
 const browserForm = document.querySelector("#addressForm");
 const addressInput = document.querySelector("#address");
 const browserFrameElement = document.querySelector("#browser");
-const discordFrameElement = document.querySelector("#discord-browser");
 const gameFrameElement = document.querySelector("#game-frame");
 const status = document.querySelector("#status");
-const discordStatus = document.querySelector("#discord-status");
-const discordError = document.querySelector("#discord-error");
-const consoleOutput = document.querySelector("#browser-console-output");
+const consoleButton = document.querySelector("#browser-console-open");
 const rouletteMessage = document.querySelector("#roulette-message");
 const enabledApps = new Set((document.body.dataset.appsUi ?? "").split(/\s+/).filter(Boolean));
 let browserFrame;
-let discordFrame;
 let gameFrame;
 let pendingUrl = window.sakuPendingBrowserUrl ?? null;
-let pendingDiscordUrl = window.sakuPendingDiscordUrl ?? null;
 window.sakuPendingBrowserUrl = null;
-window.sakuPendingDiscordUrl = null;
 let rouletteMessages = [];
 let previousRouletteIndex = -1;
 let browserIsFullscreen = false;
+let erudaLoadPromise;
+let erudaInitialized = false;
 
-function addConsoleEntry(level, message) {
-  const entry = document.createElement("div");
-  entry.className = `browser-console-entry browser-console-entry--${level}`;
-  const now = new Date();
-  const time = document.createElement("time");
-  time.dateTime = now.toISOString();
-  time.textContent = new Intl.DateTimeFormat(undefined, {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(now);
-  const text = document.createElement("span");
-  text.textContent = String(message);
-  entry.append(time, text);
-  consoleOutput.append(entry);
-  while (consoleOutput.childElementCount > 100) {
-    consoleOutput.firstElementChild.remove();
-  }
-  consoleOutput.scrollTop = consoleOutput.scrollHeight;
-}
-
-function setStatus(message, level = "info") {
+function setStatus(message) {
   status.textContent = message;
-  addConsoleEntry(level, message);
 }
 
-function setDiscordStatus(message, level = "info") {
-  discordStatus.textContent = message;
-  discordError.textContent = level === "error" ? message : "";
-  discordError.hidden = level !== "error";
-  addConsoleEntry(level, message);
+async function openErudaConsole() {
+  try {
+    if (!window.eruda) {
+      erudaLoadPromise ??= new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/eruda@3.4.3/eruda.min.js";
+        script.onload = () => {
+          if (window.eruda) resolve(window.eruda);
+          else reject(new Error("Eruda loaded without exposing its console."));
+        };
+        script.onerror = () => reject(new Error("Could not load Eruda from jsDelivr."));
+        document.head.append(script);
+      });
+    }
+
+    const eruda = window.eruda ?? await erudaLoadPromise;
+    if (!erudaInitialized) {
+      eruda.init({ tool: ["console"] });
+      erudaInitialized = true;
+    }
+    eruda.show();
+  } catch (error) {
+    erudaLoadPromise = null;
+    setStatus(error instanceof Error ? error.message : "Eruda console is unavailable.");
+  }
 }
 
 function showRouletteMessage() {
@@ -94,7 +86,6 @@ async function loadRoulette() {
     window.setInterval(showRouletteMessage, 6000);
   } catch (error) {
     rouletteMessage.textContent = "Rotating messages are unavailable.";
-    addConsoleEntry("error", error instanceof Error ? error.message : "Could not load roulette.json.");
   }
 }
 
@@ -187,11 +178,11 @@ function openUrl(frame, input, displayInput = input) {
   try {
     const url = normalizeAddress(input);
     if (!url) {
-      setStatus("Enter a website or a search query.", "warn");
+      setStatus("Enter a website or a search query.");
       return;
     }
     if (!frame) {
-      setStatus("Browser is still starting.", "warn");
+      setStatus("Browser is still starting.");
       return;
     }
     addressInput.value = displayInput;
@@ -199,23 +190,7 @@ function openUrl(frame, input, displayInput = input) {
     frame.go(url);
     setStatus("Loading page.");
   } catch (error) {
-    setStatus(error instanceof Error ? error.message : "The address is invalid.", "error");
-  }
-}
-
-function openDiscord(input) {
-  try {
-    const url = normalizeAddress(input);
-    if (!url) throw new TypeError("Enter a Discord address.");
-    if (!discordFrame) {
-      pendingDiscordUrl = url;
-      setDiscordStatus("Starting Discord.", "warn");
-      return;
-    }
-    discordFrame.go(url);
-    setDiscordStatus("Loading Discord.");
-  } catch (error) {
-    setDiscordStatus(error instanceof Error ? error.message : "The Discord address is invalid.", "error");
+    setStatus(error instanceof Error ? error.message : "The address is invalid.");
   }
 }
 
@@ -232,17 +207,6 @@ async function start() {
   transport.request = async (remote, method, body, headers, signal) => {
     const response = await request(remote, method, body, headers, signal);
     const path = remote.pathname.toLowerCase();
-    if (
-      remote.origin === discordOrigin &&
-      method === "GET" &&
-      (path === "/app" || path === "/app/") &&
-      response.status >= 400
-    ) {
-      setDiscordStatus(
-        `Discord returned HTTP ${response.status}. Check the connection and try again.`,
-        "error",
-      );
-    }
     const isCatalogDocument =
       remote.hostname === "gcore.jsdelivr.net" &&
       path.startsWith("/gh/gmshelf/ckv/ckv/") &&
@@ -274,19 +238,13 @@ async function start() {
   await controller.wait();
 
   if (enabledApps.has("browser")) browserFrame = controller.createFrame(browserFrameElement);
-  if (enabledApps.has("discord")) discordFrame = controller.createFrame(discordFrameElement);
   if (enabledApps.has("games")) gameFrame = controller.createFrame(gameFrameElement);
   if (enabledApps.has("browser")) setStatus("Ready.");
-  if (enabledApps.has("discord")) setDiscordStatus("Ready.");
 
   const initialUrl = new URLSearchParams(location.search).get("url");
   const requestedUrl = pendingUrl ?? initialUrl;
   pendingUrl = null;
   if (browserFrame && requestedUrl) openUrl(browserFrame, requestedUrl);
-  const requestedDiscordUrl =
-    location.hash === "#discord" ? pendingDiscordUrl ?? discordUrl : null;
-  pendingDiscordUrl = null;
-  if (discordFrame && requestedDiscordUrl) openDiscord(requestedDiscordUrl);
 }
 
 browserForm.addEventListener("submit", (event) => {
@@ -296,15 +254,13 @@ browserForm.addEventListener("submit", (event) => {
 
 document.querySelector("#back").addEventListener("click", () => browserFrame?.back());
 document.querySelector("#reload").addEventListener("click", () => browserFrame?.reload());
-document.querySelector("#browser-console-clear").addEventListener("click", () => {
-  consoleOutput.replaceChildren();
-});
+consoleButton.addEventListener("click", openErudaConsole);
 
 document.querySelector("#browser-fullscreen").addEventListener("click", async () => {
   try {
     await browserShell.requestFullscreen();
   } catch (error) {
-    setStatus(`Fullscreen unavailable: ${error.message}`, "error");
+    setStatus(`Fullscreen unavailable: ${error.message}`);
   }
 });
 
@@ -319,32 +275,15 @@ window.addEventListener("saku:open-browser", (event) => {
   const { url } = event.detail ?? {};
   window.sakuPendingBrowserUrl = null;
   if (typeof url !== "string") {
-    setStatus("The requested browser address is invalid.", "error");
+    setStatus("The requested browser address is invalid.");
     return;
   }
   if (!browserFrame) {
     pendingUrl = url;
-    setStatus("Browser is still starting.", "warn");
+    setStatus("Browser is still starting.");
     return;
   }
   openUrl(browserFrame, url);
-});
-
-window.addEventListener("saku:open-discord", (event) => {
-  const { url } = event.detail ?? {};
-  window.sakuPendingDiscordUrl = null;
-  if (typeof url !== "string") {
-    setDiscordStatus("The Discord address is invalid.", "error");
-    return;
-  }
-  openDiscord(url);
-});
-
-window.addEventListener("saku:close-discord", () => {
-  pendingDiscordUrl = null;
-  window.sakuPendingDiscordUrl = null;
-  discordFrame?.go("about:blank");
-  discordError.hidden = true;
 });
 
 document.querySelector("#game-fullscreen").addEventListener("click", async () => {
@@ -398,24 +337,11 @@ window.addEventListener("saku:close-game", () => {
   gameFrame?.go("about:blank");
 });
 
-window.addEventListener("error", (event) => {
-  addConsoleEntry("error", event.message || "JavaScript error.");
-});
-
-window.addEventListener("unhandledrejection", (event) => {
-  const message = event.reason instanceof Error ? event.reason.message : String(event.reason);
-  addConsoleEntry("error", message);
-});
-
-addConsoleEntry("info", "Read-only diagnostics ready. Code execution is disabled.");
-if (enabledApps.has("browser") || enabledApps.has("discord") || enabledApps.has("games")) {
+if (enabledApps.has("browser") || enabledApps.has("games")) {
   if (enabledApps.has("browser")) loadRoulette();
   start().catch((error) => {
     console.error("Could not start Saku Browser.", error);
     const message = error instanceof Error ? error.message : "Scramjet could not start.";
-    if (enabledApps.has("browser")) setStatus(message, "error");
-    if (enabledApps.has("discord") && location.hash === "#discord") {
-      setDiscordStatus(message, "error");
-    }
+    if (enabledApps.has("browser")) setStatus(message);
   });
 }

@@ -113,7 +113,7 @@
 .browser-action:focus-visible,
 .browser-fullscreen:focus-visible,
 .browser-exit:focus-visible,
-.browser-console-clear:focus-visible {
+.browser-console-open:focus-visible {
   outline: 2px solid #f3f3f3;
   outline-offset: 2px;
 }
@@ -257,28 +257,29 @@
   min-height: 48px;
   padding: 0 14px;
   align-items: center;
-  justify-content: space-between;
   border-bottom: 1px solid rgb(255 255 255 / 12%);
   color: #eee;
   font-size: 0.73rem;
   letter-spacing: 0.08em;
 }
 
-.browser-console-header small {
-  margin-left: 6px;
-  color: #858b92;
-  font-size: 0.56rem;
+.browser-console-open {
+  min-height: 44px;
+  margin: 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 7%);
+  color: #e7e7e7;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 
-.browser-console-clear {
-  padding: 5px 7px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #aeb3ba;
-  font: inherit;
-  font-size: 0.63rem;
-  cursor: pointer;
+.browser-console-open:hover {
+  border-color: rgb(255 255 255 / 55%);
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
 }
 
 .browser-privacy {
@@ -298,39 +299,6 @@
   font-size: 0.68rem;
 }
 
-.browser-console-output {
-  display: flex;
-  min-height: 0;
-  flex: 1 1 auto;
-  flex-direction: column;
-  overflow: auto;
-  padding: 10px 12px;
-  gap: 6px;
-  color: #bfc5cd;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.68rem;
-}
-
-.browser-console-entry {
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  gap: 8px;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-.browser-console-entry time {
-  color: #747b85;
-}
-
-.browser-console-entry--warn {
-  color: #e5ce8b;
-}
-
-.browser-console-entry--error {
-  color: #f0a2a2;
-}
-
 .browser-shell:fullscreen .browser-toolbar,
 .browser-shell:fullscreen .browser-exit {
   display: none !important;
@@ -340,95 +308,217 @@
   padding: 14px;
 }
 
-.discord-screen {
+.chat-screen {
+  display: flex;
   overflow: hidden;
+  flex-direction: column;
   background: transparent;
 }
 
-.discord-shell {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 100dvh;
-  flex-direction: column;
-}
-
-.discord-header {
-  display: flex;
-  min-height: 56px;
-  padding: 0 clamp(14px, 2vw, 26px);
+.chat-header {
   flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid rgb(255 255 255 / 13%);
-  background: rgb(5 5 7 / 78%);
-  backdrop-filter: blur(12px);
+  gap: 16px;
 }
 
-.discord-domain {
-  color: #f0f0f0;
-  font-size: 0.9rem;
+.chat-mode,
+.chat-local-badge {
+  color: #a7adb5;
+  font-size: 0.65rem;
   letter-spacing: 0.09em;
 }
 
-.discord-exit {
-  min-width: 72px;
-  min-height: 38px;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 5%);
-  color: #eee;
+.chat-workspace {
+  display: grid;
+  width: min(1120px, calc(100% - 32px));
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: 220px minmax(0, 1fr);
+  margin: 20px auto;
+  overflow: hidden;
+  border: 1px solid #25282d;
+  border-radius: 14px;
+  background: rgb(10 11 13 / 94%);
+}
+
+.chat-rooms {
+  padding: 22px 14px;
+  border-right: 1px solid #25282d;
+  background: rgb(255 255 255 / 2%);
+}
+
+.chat-rooms h2 {
+  margin: 0 8px 14px;
+  color: #9da3ab;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+
+.chat-room-link {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 7%);
+  color: #f1f1f1;
   font: inherit;
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  cursor: pointer;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: default;
 }
 
-.discord-exit:hover,
-.discord-exit:focus-visible {
-  border-color: rgb(255 255 255 / 62%);
-  background: rgb(255 255 255 / 11%);
+.chat-rooms p {
+  margin: 20px 8px 0;
+  color: #9298a0;
+  font-size: 0.74rem;
+  line-height: 1.55;
 }
 
-.discord-exit:focus-visible {
-  outline: 2px solid #f3f3f3;
+.chat-room {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.chat-room-header {
+  display: flex;
+  min-height: 72px;
+  padding: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #25282d;
+}
+
+.chat-room-header h2,
+.chat-room-header p {
+  margin: 0;
+}
+
+.chat-room-header h2 {
+  color: #f1f1f1;
+  font-size: 0.96rem;
+}
+
+.chat-room-header p {
+  margin-top: 4px;
+  color: #9298a0;
+  font-size: 0.74rem;
+}
+
+.chat-local-badge {
+  padding: 5px 8px;
+  border: 1px solid #35383c;
+  border-radius: 6px;
+}
+
+.chat-messages {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: auto;
+  margin: 0;
+  padding: 18px 20px;
+  gap: 16px;
+  list-style: none;
+}
+
+.chat-message {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chat-message--notice {
+  padding: 12px 14px;
+  border: 1px solid #34383e;
+  border-radius: 9px;
+  color: #b7bdc5;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.chat-message-metadata {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.chat-message-author {
+  color: #f0f0f0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.chat-message-metadata time {
+  color: #828891;
+  font-size: 0.67rem;
+}
+
+.chat-message-content {
+  margin: 4px 0 0;
+  color: #d3d6da;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.chat-composer {
+  display: flex;
+  padding: 14px 18px;
+  gap: 10px;
+  border-top: 1px solid #25282d;
+}
+
+.chat-composer input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding: 0 14px;
+  border: 1px solid #35383c;
+  border-radius: 8px;
+  background: #101215;
+  color: #f1f1f1;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.chat-composer input:focus-visible {
+  outline: 2px solid #d5d9de;
   outline-offset: 2px;
 }
 
-#discord-browser {
-  display: block;
-  width: 100%;
-  min-height: 0;
-  flex: 1 1 auto;
-  border: 0;
-  background: #050505;
+.chat-composer button {
+  min-width: 76px;
+  min-height: 44px;
+  border: 1px solid #454a51;
+  border-radius: 8px;
+  background: #1b1e22;
+  color: #f1f1f1;
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
 }
 
-.discord-status {
+.chat-composer button:hover {
+  border-color: #9da2a8;
+  background: #25292e;
+}
+
+.chat-composer button:focus-visible {
+  outline: 2px solid #d5d9de;
+  outline-offset: 2px;
+}
+
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-}
-
-.discord-error[hidden] {
-  display: none !important;
-}
-
-.discord-error:not([hidden]) {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
-  margin: 0;
-  padding: 12px 16px;
-  border: 1px solid rgb(255 150 150 / 42%);
-  border-radius: 12px;
-  background: rgb(20 5 7 / 92%);
-  color: #ffd5d5;
-  font-size: 0.78rem;
+  clip-path: inset(50%);
 }
 
 .portal-header,
@@ -508,6 +598,22 @@
   text-decoration: none;
 }
 
+.media-screen {
+  background: #080d09;
+}
+
+.media-header .brand-mark {
+  color: #a4e8b3;
+}
+
+.app-link--music .app-image {
+  padding: 18%;
+  border-radius: 50%;
+  background: #111713;
+  object-fit: contain;
+  filter: none;
+}
+
 .media-workspace {
   display: grid;
   min-height: calc(100dvh - 62px);
@@ -519,8 +625,8 @@
   min-height: 0;
   padding: 24px 18px 18px;
   flex-direction: column;
-  border-right: 1px solid #25272a;
-  background: #0c0d0f;
+  border-right: 1px solid #202a23;
+  background: #0b100d;
 }
 
 .library-heading {
@@ -548,8 +654,17 @@
 .import-button {
   min-height: 34px;
   padding: 0 10px;
+  border-radius: 999px;
+  background: #a4e8b3;
+  color: #0b140e;
   white-space: nowrap;
   font-size: 0.79rem;
+}
+
+.import-button:hover {
+  border-color: #d3f5da;
+  background: #c0f1ca;
+  color: #07100a;
 }
 
 .portal-search {
@@ -565,6 +680,16 @@
 
 .portal-search:focus-within {
   border-color: #969ca4;
+}
+
+.media-library .portal-search {
+  border-color: #28342c;
+  border-radius: 7px;
+  background: #121915;
+}
+
+.media-library .portal-search:focus-within {
+  border-color: #8bcf99;
 }
 
 .portal-search > span {
@@ -595,6 +720,21 @@
   line-height: 1.5;
 }
 
+.library-list-heading {
+  display: flex;
+  margin-top: 20px;
+  padding-bottom: 8px;
+  justify-content: space-between;
+  border-bottom: 1px solid #263029;
+  color: #8d9990;
+  font-size: 0.65rem;
+  letter-spacing: 0.11em;
+}
+
+.library-list-heading span:last-child {
+  letter-spacing: 0;
+}
+
 .portal-status {
   margin: 14px 0;
   color: #a7abb1;
@@ -608,6 +748,7 @@
 .track-list {
   display: grid;
   min-height: 0;
+  flex: 1 1 auto;
   overflow-y: auto;
   align-content: start;
   gap: 4px;
@@ -631,8 +772,9 @@
 }
 
 .track-item[aria-current="true"] {
-  border-color: #34373b;
-  background: #191b1f;
+  border-color: #304638;
+  border-radius: 7px;
+  background: #18251b;
   color: #fff;
 }
 
@@ -645,7 +787,7 @@
 }
 
 .track-item[aria-current="true"] .track-index {
-  color: #fff;
+  color: #a4e8b3;
 }
 
 .track-copy {
@@ -671,6 +813,7 @@
 }
 
 .media-player {
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 620px;
@@ -679,8 +822,8 @@
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / 5%), transparent 48%),
-    #090a0c;
+    radial-gradient(ellipse at 50% 38%, rgb(97 166 112 / 16%), transparent 48%),
+    linear-gradient(160deg, #121b14, #090c0a 70%);
 }
 
 .media-player-topline {
@@ -701,14 +844,14 @@
 
 .record-art {
   display: grid;
-  width: clamp(210px, 30vw, 360px);
+  width: clamp(210px, 28vw, 340px);
   aspect-ratio: 1;
   margin: auto;
   place-items: center;
-  border: 1px solid #25282c;
-  border-radius: 50%;
-  background: #111316;
-  box-shadow: 0 20px 70px rgb(0 0 0 / 48%);
+  border: 1px solid #314238;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #385b40, #111913 72%);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 40%);
 }
 
 .record-disc {
@@ -716,10 +859,10 @@
   width: 82%;
   height: 82%;
   place-items: center;
-  border: 1px solid #43464b;
+  border: 1px solid #405046;
   border-radius: 50%;
   background:
-    repeating-radial-gradient(circle, #181a1d 0 3px, #222428 4px 5px, #111316 6px 8px);
+    repeating-radial-gradient(circle, #101512 0 3px, #1d2720 4px 5px, #0d110e 6px 8px);
 }
 
 .record-label {
@@ -727,12 +870,16 @@
   width: 34%;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid #62666c;
+  overflow: hidden;
+  border: 1px solid #698571;
   border-radius: 50%;
-  background: #ddd;
-  color: #111;
-  font-size: clamp(2rem, 5vw, 3.8rem);
-  font-weight: 600;
+  background: #111713;
+}
+
+.record-label img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
 }
 
 .media-player.is-playing .record-disc {
@@ -768,9 +915,90 @@
 }
 
 #audio-player {
+  display: none;
+}
+
+.player-controls {
   width: min(100%, 620px);
-  height: 42px;
-  color-scheme: dark;
+  margin-bottom: 12px;
+}
+
+.track-navigation {
+  display: flex;
+  margin: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.track-navigation .portal-icon-button {
+  width: 42px;
+  border: 0;
+  background: transparent;
+}
+
+.track-navigation .portal-icon-button:hover {
+  color: #a4e8b3;
+}
+
+.play-toggle {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #a4e8b3;
+  color: #101713;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.play-toggle:hover {
+  background: #c0f1ca;
+  transform: scale(1.04);
+}
+
+.play-toggle:focus-visible,
+#track-progress:focus-visible,
+#music-volume:focus-visible {
+  outline: 2px solid #d5f5dc;
+  outline-offset: 3px;
+}
+
+.progress-control {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  color: #a0aaa2;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#track-progress,
+#music-volume {
+  width: 100%;
+  accent-color: #a4e8b3;
+  cursor: pointer;
+}
+
+#track-progress:disabled {
+  cursor: default;
+}
+
+.volume-control {
+  display: flex;
+  width: 150px;
+  margin: 10px 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  color: #a0aaa2;
+}
+
+.volume-control span {
+  font-size: 1rem;
 }
 
 .player-footer {
@@ -778,18 +1006,8 @@
   width: 100%;
   margin-top: 20px;
   justify-content: space-between;
-  color: #757a80;
+  color: #77847a;
   font-size: 0.7rem;
-}
-
-.track-navigation {
-  display: flex;
-  margin-top: 12px;
-  gap: 10px;
-}
-
-.track-navigation .portal-icon-button {
-  width: 42px;
 }
 
 .retry-button {
@@ -1289,29 +1507,45 @@
     gap: 8px;
   }
 
-  .browser-console-header {
-    min-height: 42px;
+  .chat-header {
+    gap: 8px;
   }
 
-  .browser-console-output {
-    font-size: 0.64rem;
+  .chat-workspace {
+    width: calc(100% - 20px);
+    grid-template-columns: 112px minmax(0, 1fr);
+    margin-block: 10px;
   }
 
-  .discord-header {
-    min-height: 50px;
+  .chat-rooms {
+    padding: 16px 8px;
+  }
+
+  .chat-rooms h2 {
+    margin-inline: 6px;
+  }
+
+  .chat-rooms p {
+    margin-inline: 6px;
+    font-size: 0.68rem;
+  }
+
+  .chat-room-header {
+    min-height: 64px;
     padding-inline: 12px;
   }
 
-  .discord-exit {
-    min-width: 64px;
-    min-height: 36px;
+  .chat-messages {
+    padding: 14px 12px;
   }
 
-  .discord-error:not([hidden]) {
-    right: 10px;
-    bottom: 10px;
-    left: 10px;
-    padding: 10px 12px;
+  .chat-composer {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .chat-composer button {
+    min-width: 58px;
   }
 
   .media-workspace {
@@ -1400,4 +1634,71 @@
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.portal-screen:not(.browser-screen):not(.chat-screen):not(.store-screen),
+.game-session {
+  background: rgb(8 10 14 / 82%);
+  backdrop-filter: blur(8px) saturate(115%);
+}
+
+.portal-header,
+.game-session-header,
+.browser-exit,
+.browser-action,
+.browser-fullscreen,
+#address,
+.browser-devtools,
+.chat-workspace,
+.chat-rooms,
+.chat-room,
+.chat-composer input,
+.chat-composer button,
+.portal-back,
+.portal-icon-button,
+.import-button,
+.text-button,
+.load-more,
+.media-library,
+.media-player,
+.portal-search,
+.track-item,
+.game-card,
+.game-dice,
+.game-roulette-card {
+  border: 1px solid rgb(255 255 255 / 16%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    0 16px 38px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+
+.portal-header,
+.game-session-header {
+  background: rgb(18 21 29 / 74%);
+}
+
+.chat-workspace {
+  background: rgb(12 14 19 / 78%);
+}
+
+.media-library,
+.media-player {
+  background-color: rgb(13 17 20 / 78%);
+}
+
+.portal-back:hover,
+.portal-icon-button:hover,
+.import-button:hover,
+.text-button:hover,
+.load-more:hover,
+.track-item:hover,
+.game-card:hover,
+.game-card:focus-visible,
+.game-dice:hover {
+  border-color: rgb(255 255 255 / 46%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%),
+    0 18px 42px rgb(0 0 0 / 32%),
+    0 0 22px rgb(255 255 255 / 8%);
 }

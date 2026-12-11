@@ -63,7 +63,7 @@ function isAppUiEnabled(screen) {
 
 const home = document.querySelector(".layout");
 const browserScreen = document.querySelector("#browser-screen");
-const discordScreen = document.querySelector("#discord-screen");
+const chatScreen = document.querySelector("#chat-screen");
 const musicScreen = document.querySelector("#music-screen");
 const gamesScreen = document.querySelector("#games-screen");
 const gameSession = document.querySelector("#game-session");
@@ -80,9 +80,17 @@ const retryGamesButton = document.querySelector("#retry-games");
 const musicStatus = document.querySelector("#music-status");
 const trackList = document.querySelector("#track-list");
 const audioPlayer = document.querySelector("#audio-player");
+const musicPlayButton = document.querySelector("#music-play");
+const trackProgress = document.querySelector("#track-progress");
+const trackCurrentTime = document.querySelector("#track-current-time");
+const trackDuration = document.querySelector("#track-duration");
+const musicVolume = document.querySelector("#music-volume");
 const musicSearch = document.querySelector("#music-search");
 const importedFiles = document.querySelector("#music-files");
 const musicPlayer = document.querySelector(".media-player");
+const chatForm = document.querySelector("#chat-form");
+const chatInput = document.querySelector("#chat-input");
+const chatMessages = document.querySelector("#chat-messages");
 
 let games = [];
 let catalogLoaded = false;
@@ -107,7 +115,7 @@ function cancelGameRoulette() {
 
 function routeFromHash() {
   const route = window.location.hash.slice(1);
-  if ((route === "browser" || route === "discord" || route === "music" || route === "games") && isAppUiEnabled(route)) return route;
+  if ((route === "browser" || route === "chat" || route === "music" || route === "games") && isAppUiEnabled(route)) return route;
   if (route === "game" && currentGame && isAppUiEnabled(route)) return "game";
   return null;
 }
@@ -117,16 +125,13 @@ function showScreen(screen) {
   if (screen !== "games") cancelGameRoulette();
   home.hidden = Boolean(screen);
   browserScreen.hidden = screen !== "browser";
-  discordScreen.hidden = screen !== "discord";
+  chatScreen.hidden = screen !== "chat";
   musicScreen.hidden = screen !== "music";
   gamesScreen.hidden = screen !== "games";
   gameSession.hidden = screen !== "game";
 
   if (screen !== "game") {
     window.dispatchEvent(new CustomEvent("saku:close-game"));
-  }
-  if (screen !== "discord") {
-    window.dispatchEvent(new CustomEvent("saku:close-discord"));
   }
   if (screen === "games") loadCatalog();
 }
@@ -155,14 +160,6 @@ document.querySelectorAll("[data-open-view]").forEach((link) => {
         }),
       );
     }
-    if (link.dataset.discordUrl) {
-      window.sakuPendingDiscordUrl = link.dataset.discordUrl;
-      window.dispatchEvent(
-        new CustomEvent("saku:open-discord", {
-          detail: { url: link.dataset.discordUrl },
-        }),
-      );
-    }
   });
 });
 
@@ -172,6 +169,35 @@ document.querySelectorAll("[data-home]").forEach((button) => {
 
 document.querySelector("[data-games]").addEventListener("click", () => navigate("games", true));
 window.addEventListener("popstate", () => showScreen(routeFromHash()));
+
+chatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const message = chatInput.value.trim();
+  if (!message) return;
+
+  const item = document.createElement("li");
+  item.className = "chat-message";
+  const metadata = document.createElement("div");
+  metadata.className = "chat-message-metadata";
+  const author = document.createElement("span");
+  author.className = "chat-message-author";
+  author.textContent = "You";
+  const sentAt = new Date();
+  const time = document.createElement("time");
+  time.dateTime = sentAt.toISOString();
+  time.textContent = new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(sentAt);
+  const content = document.createElement("p");
+  content.className = "chat-message-content";
+  content.textContent = message;
+  metadata.append(author, time);
+  item.append(metadata, content);
+  chatMessages.append(item);
+  chatInput.value = "";
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+});
 
 function catalogAsset(path, expectedFolder) {
   if (typeof path !== "string" || !path.startsWith(`/${expectedFolder}/`)) return null;
@@ -360,6 +386,24 @@ function trackTitle(fileName) {
   return fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || fileName;
 }
 
+function formatTrackTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function updatePlaybackControls() {
+  const duration = Number.isFinite(audioPlayer.duration) ? audioPlayer.duration : 0;
+  const currentTime = Number.isFinite(audioPlayer.currentTime) ? audioPlayer.currentTime : 0;
+  trackProgress.value = String(duration ? Math.round((currentTime / duration) * 1000) : 0);
+  trackProgress.disabled = duration === 0;
+  trackCurrentTime.textContent = formatTrackTime(currentTime);
+  trackDuration.textContent = formatTrackTime(duration);
+  musicPlayButton.textContent = audioPlayer.paused ? "▶" : "Ⅱ";
+  musicPlayButton.setAttribute("aria-label", audioPlayer.paused ? "Play" : "Pause");
+}
+
 function renderTracks() {
   const search = musicSearch.value.trim().toLocaleLowerCase();
   const visibleTracks = tracks
@@ -412,10 +456,12 @@ function selectTrack(index, autoplay = true) {
   document.querySelector("#now-playing-title").textContent = track.title;
   document.querySelector("#now-playing-subtitle").textContent = track.file.name;
   renderTracks();
+  updatePlaybackControls();
   if (autoplay) {
     audioPlayer.play().catch((error) => {
       console.error("Unable to play the selected audio file.", error);
       musicStatus.textContent = `Couldn't play ${track.file.name}: ${error.message}`;
+      updatePlaybackControls();
     });
   }
 }
@@ -464,6 +510,29 @@ trackList.addEventListener("click", (event) => {
 });
 
 musicSearch.addEventListener("input", renderTracks);
+musicPlayButton.addEventListener("click", () => {
+  if (currentTrackIndex === -1) {
+    importedFiles.click();
+    return;
+  }
+  if (audioPlayer.paused) {
+    audioPlayer.play().catch((error) => {
+      console.error("Unable to play the selected audio file.", error);
+      musicStatus.textContent = error.message;
+      updatePlaybackControls();
+    });
+  } else {
+    audioPlayer.pause();
+  }
+});
+trackProgress.addEventListener("input", () => {
+  if (Number.isFinite(audioPlayer.duration)) {
+    audioPlayer.currentTime = (audioPlayer.duration * Number(trackProgress.value)) / 1000;
+  }
+});
+musicVolume.addEventListener("input", () => {
+  audioPlayer.volume = Number(musicVolume.value);
+});
 
 document.querySelector("#music-clear").addEventListener("click", () => {
   audioPlayer.pause();
@@ -476,17 +545,23 @@ document.querySelector("#music-clear").addEventListener("click", () => {
   document.querySelector("#now-playing-subtitle").textContent = "Import a song to begin";
   musicPlayer.classList.remove("is-playing");
   renderTracks();
+  updatePlaybackControls();
 });
 
 audioPlayer.addEventListener("play", () => {
   musicPlayer.classList.add("is-playing");
+  updatePlaybackControls();
   renderTracks();
 });
 audioPlayer.addEventListener("pause", () => {
   musicPlayer.classList.remove("is-playing");
+  updatePlaybackControls();
   renderTracks();
 });
+audioPlayer.addEventListener("loadedmetadata", updatePlaybackControls);
+audioPlayer.addEventListener("timeupdate", updatePlaybackControls);
 audioPlayer.addEventListener("ended", () => {
+  updatePlaybackControls();
   if (currentTrackIndex + 1 < tracks.length) selectTrack(currentTrackIndex + 1);
 });
 document.querySelector("#track-previous").addEventListener("click", () => {
